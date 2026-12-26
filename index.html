@@ -707,10 +707,132 @@
       }
     }
 
+    
+    // =========================================
+    // OFFLINE-FIRST PENDING SYNC QUEUE & MULTI-STAFF MERGE
+    // =========================================
+    const getSyncQueueKey = (shopId) => `saas_pending_sync_v2_${shopId}`;
+
+    function getPendingSyncQueue(shopId) {
+      try {
+        const raw = localStorage.getItem(getSyncQueueKey(shopId));
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function savePendingSyncQueue(shopId, queue) {
+      localStorage.setItem(getSyncQueueKey(shopId), JSON.stringify(queue));
+      updateSyncBadgeUI();
+    }
+
+    function queueOfflineAction(action) {
+      if (!state.currentShop) return;
+      const shopId = state.currentShop.shopId;
+      const q = getPendingSyncQueue(shopId);
+      q.push({ ...action, queuedAt: new Date().toISOString() });
+      savePendingSyncQueue(shopId, q);
+      if (navigator.onLine && rtdb) {
+        flushPendingSyncQueue();
+      }
+    }
+
+    function updateSyncBadgeUI() {
+      const q = state.currentShop ? getPendingSyncQueue(state.currentShop.shopId) : [];
+      document.querySelectorAll('.net-text').forEach(el => {
+        if (!navigator.onLine) {
+          el.textContent = q.length > 0 ? `ئۆفڵاین (${q.length} چاوەڕوان)` : 'ئۆفڵاین';
+          el.className = 'net-text text-amber-600';
+        } else {
+          el.textContent = q.length > 0 ? `هاوکاتکردن (${q.length})...` : 'ئۆنلاین';
+          el.className = 'net-text text-emerald-700';
+        }
+      });
+    }
+
+    async function flushPendingSyncQueue() {
+      if (!rtdb || !navigator.onLine || !state.currentShop) return;
+      const shopId = state.currentShop.shopId;
+      const q = getPendingSyncQueue(shopId);
+      if (q.length === 0) return;
+
+      const remaining = [];
+      for (const act of q) {
+        try {
+          if (act.type === 'sale') {
+            await rtdb.ref(`saas/shopSync/${shopId}/sales/${act.data.id}`).set(act.data);
+          } else if (act.type === 'stockDelta') {
+            const pIdx = state.products.findIndex(x => x.id === act.productId);
+            if (pIdx !== -1) {
+              await rtdb.ref(`saas/shopData/${shopId}/products/${pIdx}/stock`).transaction((cur) => {
+                const n = Number(cur);
+                if (isNaN(n)) return state.products[pIdx].stock;
+                return Math.max(0, n + Number(act.delta));
+              });
+            }
+          } else if (act.type === 'expense') {
+            await rtdb.ref(`saas/shopSync/${shopId}/expenses/${act.data.id}`).set(act.data);
+          } else if (act.type === 'debtTx') {
+            await rtdb.ref(`saas/shopSync/${shopId}/debtTransactions/${act.data.id}`).set(act.data);
+          }
+        } catch (err) {
+          remaining.push(act);
+        }
+      }
+      savePendingSyncQueue(shopId, remaining);
+      if (remaining.length === 0 && q.length > 0) {
+        showToast(`${q.length} کردار بە سەرکەوتوویی لەگەڵ Firebase هاوکات کران`);
+      }
+    }
+
+    function mergeRemoteSyncData(shopId, remoteSync) {
+      if (!remoteSync) return;
+      let changed = false;
+      if (remoteSync.sales) {
+        const localIds = new Set(state.sales.map(s => s.id));
+        Object.values(remoteSync.sales).forEach(s => {
+          if (s && s.id && !localIds.has(s.id)) {
+            state.sales.unshift(s);
+            changed = true;
+          }
+        });
+        state.sales.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+      if (remoteSync.expenses) {
+        const localExpIds = new Set(state.expenses.map(x => x.id));
+        Object.values(remoteSync.expenses).forEach(x => {
+          if (x && x.id && !localExpIds.has(x.id)) {
+            state.expenses.unshift(x);
+            changed = true;
+          }
+        });
+        state.expenses.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+      if (remoteSync.debtTransactions) {
+        const localTxIds = new Set(state.debtTransactions.map(t => t.id));
+        Object.values(remoteSync.debtTransactions).forEach(t => {
+          if (t && t.id && !localTxIds.has(t.id)) {
+            state.debtTransactions.unshift(t);
+            changed = true;
+          }
+        });
+        state.debtTransactions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+      if (changed) {
+        const payload = {
+          exchangeRate: state.exchangeRate, theme: state.theme, ownerPin: state.ownerPin,
+          products: state.products, sales: state.sales, customers: state.customers,
+          suppliers: state.suppliers, debtTransactions: state.debtTransactions, expenses: state.expenses
+        };
+        localStorage.setItem(getShopDataKey(shopId), JSON.stringify(payload));
+        renderAll();
+      }
+    }
+
     window.syncNowToFirebase = () => {
       if (!rtdb) return showToast('Firebase بەردەست نییە', 'error');
       saveCurrentShopData();
       saveShops(getShops());
+      flushPendingSyncQueue();
       showToast('هەموو داتاکان لەگەڵ Firebase هاوکات کران');
     };
 
@@ -1048,6 +1170,11 @@
             updateRateBadges();
             renderAll();
           }
+          rtdb.ref(`saas/shopSync/${shop.shopId}`).once('value').then((syncSnap) => {
+            mergeRemoteSyncData(shop.shopId, syncSnap.val());
+            flushPendingSyncQueue();
+          }).catch(() => {});
+
         }).catch(() => {});
       }
 
@@ -1133,8 +1260,8 @@
       const ad = document.getElementById('auth-net-dot'), at = document.getElementById('auth-net-text');
       if (ad && at) { ad.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'}`; at.textContent = online ? 'ئۆنلاین' : 'ئۆفڵاین'; }
     }
-    window.addEventListener('online', () => { updateNetworkStatus(); showToast('ئینتەرنێت گەڕایەوە — ئۆنلاین'); });
-    window.addEventListener('offline', () => { updateNetworkStatus(); showToast('دۆخی ئۆفڵاین — داتاکان بە ناوخۆیی پاشەکەوت دەبن', 'info'); });
+    window.addEventListener('online', () => { updateNetworkStatus(); showToast('ئینتەرنێت گەڕایەوە — ئۆنلاین'); flushPendingSyncQueue(); updateSyncBadgeUI(); });
+    window.addEventListener('offline', () => { updateNetworkStatus(); updateSyncBadgeUI(); showToast('دۆخی ئۆفڵاین — داتاکان بە ناوخۆیی پاشەکەوت دەبن', 'info'); });
 
     function updateLiveClock() {
       const now = new Date();
@@ -1399,7 +1526,10 @@
         paymentType: 'کاش', customerId: null, customerName: 'مەشتەری نەقد',
         rateAtSale: state.exchangeRate, createdAt: new Date().toISOString()
       };
-      state.sales.unshift(sale); saveCurrentShopData(); showReceipt(sale); clearCart(); renderAll(); showToast('فرۆشتنی کاش تۆمارکرا');
+      state.sales.unshift(sale);
+      queueOfflineAction({ type: 'sale', data: sale });
+      sale.items.forEach(i => queueOfflineAction({ type: 'stockDelta', productId: i.id, delta: -i.qty }));
+      saveCurrentShopData(); showReceipt(sale); clearCart(); renderAll(); showToast('فرۆشتنی کاش تۆمارکرا');
     };
 
     window.openDebtCheckoutModal = () => {
@@ -1454,7 +1584,10 @@
         paymentType: 'قەرز', customerId: custId, customerName: custName,
         rateAtSale: state.exchangeRate, createdAt: new Date().toISOString()
       };
-      state.sales.unshift(sale); saveCurrentShopData(); closeModal('debt-checkout-modal'); showReceipt(sale); clearCart(); renderAll(); showToast('فرۆشتن بە قەرز تۆمارکرا');
+      state.sales.unshift(sale);
+      queueOfflineAction({ type: 'sale', data: sale });
+      sale.items.forEach(i => queueOfflineAction({ type: 'stockDelta', productId: i.id, delta: -i.qty }));
+      saveCurrentShopData(); closeModal('debt-checkout-modal'); showReceipt(sale); clearCart(); renderAll(); showToast('فرۆشتن بە قەرز تۆمارکرا');
     };
 
     window.showReceipt = (s) => {
@@ -1763,7 +1896,9 @@
       const e = (type === 'customer' ? state.customers : state.suppliers).find(x => x.id === id); if (!e) return;
       e.balanceUSD = Math.max(0, (Number(e.balanceUSD) || 0) - amtUSD);
       e.lastTransactionDate = new Date().toISOString();
-      state.debtTransactions.unshift({ id: genId('t'), entityType: type, entityId: id, type: 'payment', amountUSD: amtUSD, note: note || `واسڵکردن (${cur})`, createdAt: new Date().toISOString() });
+      const newTx = { id: genId('t'), entityType: type, entityId: id, type: 'payment', amountUSD: amtUSD, note: note || `واسڵکردن (${cur})`, createdAt: new Date().toISOString() };
+      state.debtTransactions.unshift(newTx);
+      queueOfflineAction({ type: 'debtTx', data: newTx });
       saveCurrentShopData(); closeModal('payment-modal'); renderAll(); showToast('واسڵکردن تۆمارکرا');
     };
     window.openHistoryModal = (type, id, name) => {
@@ -1788,7 +1923,9 @@
       const cur = document.getElementById('exp-currency').value;
       const raw = Number(document.getElementById('exp-amount').value) || 0;
       const amountUSD = cur === 'USD' ? raw : (raw / (Number(state.exchangeRate) || 1500));
-      state.expenses.unshift({ id: genId('exp'), title, amountUSD, createdAt: new Date().toISOString() });
+      const newExp = { id: genId('exp'), title, amountUSD, createdAt: new Date().toISOString() };
+      state.expenses.unshift(newExp);
+      queueOfflineAction({ type: 'expense', data: newExp });
       saveCurrentShopData(); closeModal('expense-modal'); renderAll(); showToast('مەسروفات تۆمارکرا');
     };
     window.deleteExpense = (id) => { state.expenses = state.expenses.filter(x => x.id !== id); saveCurrentShopData(); renderAll(); showToast('سڕایەوە', 'info'); };
@@ -1878,7 +2015,19 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=20261226').then((reg) => {
+          reg.update();
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'activated') {
+                  console.log('Service Worker updated');
+                }
+              });
+            }
+          });
+        }).catch(() => {});
       });
     }
   </script>
