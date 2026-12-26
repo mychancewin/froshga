@@ -108,7 +108,7 @@
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden tab-fade">
       <!-- Auth Header -->
       <div class="bg-gradient-to-l from-indigo-600 to-blue-600 p-6 text-white text-center relative">
-        <div id="secret-admin-trigger" onclick="handleSecretAdminTap()" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-3 border border-white/20 shadow-lg cursor-pointer select-none overflow-hidden" title="">
+        <div id="header-logo" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-3 border border-white/20 shadow-lg select-none overflow-hidden">
           <img src="icon.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" class="w-full h-full object-cover" alt="فرۆشگا POS" />
           <i class="fa-solid fa-mobile-screen-button text-3xl text-white hidden"></i>
         </div>
@@ -172,7 +172,7 @@
           </div>
           <!-- Terms & Rules Section -->
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <p class="text-[11px] font-extrabold text-slate-800 flex items-center gap-1.5">
+            <p onclick="handleSecretAdminTap()" class="text-[11px] font-extrabold text-slate-800 flex items-center gap-1.5 cursor-pointer select-none">
               <i class="fa-solid fa-file-shield text-indigo-600"></i>
               <span>یاسا و مەرجەکانی بەکارهێنانی بەرنامە</span>
             </p>
@@ -1874,6 +1874,13 @@
         } catch (e) {}
       }
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
