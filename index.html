@@ -132,9 +132,9 @@
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-200 box-press flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i><span>چوونەژوورەوە</span>
           </button>
-          <p onclick="handleSecretAdminTap()" class="text-center text-[11px] text-slate-400 font-semibold pt-2 cursor-pointer select-none hover:text-slate-600 transition">
-            مەرج و یاساکان
-          </p>
+          <p onclick="openTermsModal()" class="text-center text-[11px] text-indigo-500 font-bold pt-2 cursor-pointer select-none hover:underline transition">
+  مەرج و یاساکان (١٠ ڕۆژ بە خۆڕایی)
+</p>
         </form>
 
         <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
@@ -1053,10 +1053,13 @@
         <p id="lbl-price-usd" class="text-xs font-bold font-mono text-slate-600"></p>
       </div>
       <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center gap-2 no-print">
-        <button onclick="printBarcodeLabel()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2">
+        <button onclick="printBarcodeLabel()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-print"></i>چاپکردنی لەزگە
         </button>
-        <button onclick="closeModal('label-modal')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold">داخستن</button>
+        <button onclick="downloadBarcodeLabel()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-download"></i>داگرتنی وێنە (PNG)
+        </button>
+        <button onclick="closeModal('label-modal')" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold">داخستن</button>
       </div>
     </div>
   </div>
@@ -1230,7 +1233,33 @@
       </form>
     </div>
   </div>
-
+<!-- Terms & Conditions Modal (with Secret Super Admin 5-Tap Trigger) -->
+<div id="terms-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+    <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50">
+      <h3 onclick="handleSecretAdminTap()" class="font-black text-indigo-900 text-base flex items-center gap-2 cursor-pointer select-none" title="مەرج و یاساکان">
+        <i class="fa-solid fa-file-shield text-indigo-600"></i>
+        <span>مەرج و یاساکان</span>
+      </h3>
+      <button onclick="closeModal('terms-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-5 overflow-y-auto space-y-3.5 text-sm text-slate-700 leading-relaxed">
+      <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-start gap-2.5">
+        <i class="fa-solid fa-shield-check text-emerald-600 text-base mt-0.5"></i>
+        <span>دڵنیایی و پارێزراوی داتا: هەموو زانیاری، کۆگا، فرۆشتن و حساباتەکانی دوکانەکەت بە شێوەیەکی سەربەخۆ و پارێزراو هەڵدەگیرێن.</span>
+      </div>
+      <ul class="space-y-2.5 text-xs font-semibold list-disc pr-5">
+        <li><strong>بەرپرسیارێتی تەواو:</strong> تەنیا خۆت بەرپرسیاریت لە بەڕێوەبردن و تۆماری کارەکانی دوکانەکەت، مەگەر خۆت وشەی نهێنی (Password) یان ڕەمزی خاوەن دوکان (PIN) بدەیتە کەسێکی تر.</li>
+        <li><strong>١٠ ڕۆژ تاقیکردنەوەی خۆڕایی:</strong> بەرنامەکە بۆ ماوەی ١٠ ڕۆژ بە خۆڕاییە بۆ هەموو دوکانێکی نوێ.</li>
+        <li><strong>پشتگیری ئامێرەکان:</strong> سیستەمەکە پشتگیری تەواو لە خوێندنەوەی بارکۆد بە کامێرای مۆبایل، کامێرای لاپتۆپ و سکێنەری بلوتوس/USB دەکات.</li>
+        <li><strong>دروستکردن و چاپی بارکۆد:</strong> دەتوانیت بارکۆدی تایبەت بە ناو و ژمارەی کاڵاکان (وەک charger0001، speaker0001) دروست بکەیت، دایبگریت (PNG) و چاپی بکەیت.</li>
+      </ul>
+    </div>
+    <div class="p-3.5 bg-slate-50 border-t border-slate-100">
+      <button onclick="closeModal('terms-modal')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">تێگەیشتم و داخستن</button>
+    </div>
+  </div>
+</div>
   <div id="toast-container" class="fixed top-4 left-4 z-[80] space-y-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
@@ -2314,6 +2343,58 @@
       document.getElementById('label-modal').classList.remove('hidden');
     };
     window.printBarcodeLabel = () => { document.body.classList.remove('print-receipt'); document.body.classList.add('print-label'); window.print(); setTimeout(() => document.body.classList.remove('print-label'), 500); };
+    window.downloadBarcodeLabel = () => {
+      const svg = document.getElementById('lbl-barcode-svg');
+      if (!svg) return;
+      const name = document.getElementById('lbl-name')?.textContent || 'barcode';
+      const priceIqd = document.getElementById('lbl-price-iqd')?.textContent || '';
+      const priceUsd = document.getElementById('lbl-price-usd')?.textContent || '';
+      const shopName = document.getElementById('lbl-shop-name')?.textContent || '';
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svg);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const w = Math.max(img.width + 60, 320);
+        const h = img.height + 110;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(shopName, w / 2, 22);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(name, w / 2, 44);
+        ctx.drawImage(img, (w - img.width) / 2, 52);
+        ctx.fillStyle = '#4338ca';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(priceIqd, w / 2, 52 + img.height + 22);
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText(priceUsd, w / 2, 52 + img.height + 42);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        const safeName = name.replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 40) || 'label';
+        a.download = `barcode-${safeName}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        if (typeof showToast === 'function') showToast('کێشە لە دروستکردنی وێنەی بارکۆد هەبوو', 'error');
+      };
+      img.src = url;
+    };
+    window.openTermsModal = () => {
+      const m = document.getElementById('terms-modal');
+      if (m) m.classList.remove('hidden');
+    };
     window.printReceipt = () => { document.body.classList.remove('print-label'); document.body.classList.add('print-receipt'); window.print(); setTimeout(() => document.body.classList.remove('print-receipt'), 500); };
 
     // =========================================
