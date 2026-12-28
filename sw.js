@@ -1,5 +1,5 @@
 // هەر کاتێک ئەم فایلە دەگۆڕیت، ژمارەی وەشان زیاد بکە
-const VERSION = 'v2';
+const VERSION = 'v3';
 const APP = `froshga-app-${VERSION}`;
 const LIB = `froshga-lib-${VERSION}`;
 const APP_FILES = ['./', './index.html', './manifest.json', './icon.png', './icon2.png'];

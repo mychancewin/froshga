@@ -61,6 +61,17 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .search-barcode-row {
+      display: flex;
+      flex-direction: row;
+      direction: ltr !important;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .search-barcode-row input {
+      direction: rtl;
+      text-align: right;
+    }
     .tab-fade { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -316,11 +327,11 @@
       </div>
 
       <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
-        <button data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-all bg-indigo-50 text-indigo-700">
-          <span class="flex items-center gap-3"><i class="fa-solid fa-gauge-high w-5 text-center"></i>سەرەکی</span>
+        <button data-tab="pos" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-all bg-indigo-50 text-indigo-700">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-cash-register w-5 text-center"></i>فرۆشتن و کۆگا (POS)</span>
         </button>
-        <button data-tab="pos" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
-          <span class="flex items-center gap-3"><i class="fa-solid fa-cash-register w-5 text-center"></i>تەچ POS و هەقدەست</span>
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-gauge-high w-5 text-center"></i>ئاماری ئەمڕۆ</span>
         </button>
         <button data-tab="inventory" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
           <span class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i>کۆگا و خانەکان</span>
@@ -337,7 +348,7 @@
           <span class="flex items-center gap-3"><i class="fa-solid fa-chart-line w-5 text-center"></i>ڕاپۆرت و مەسروف</span>
         </button>
         <button data-tab="owner" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50">
-          <span class="flex items-center gap-3"><i class="fa-solid fa-sliders w-5 text-center"></i>ڕێکخستنی دوکان</span>
+          <span class="flex items-center gap-3"><i class="fa-solid fa-sliders w-5 text-center"></i>ڕێکخستن و PRO</span>
         </button>
       </nav>
 
@@ -407,32 +418,18 @@
           <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
             <p class="text-xs font-bold text-slate-500">فرۆشتنی ئەمڕۆ</p>
             <p id="dash-today-sales-iqd" class="text-2xl font-black text-indigo-700 mt-1">0 د.ع</p>
-            <p id="dash-today-sales-usd" class="text-xs font-bold font-mono text-slate-500 mt-0.5">$0.00</p>
+            <p id="dash-today-pieces" class="text-xs font-extrabold text-indigo-600 mt-0.5">0 پارچە</p>
+            <p id="dash-today-sales-usd" class="text-xs font-bold font-mono text-slate-500 mt-0.5 pro-usd-el">$0.00</p>
           </div>
           <div class="bg-emerald-50 rounded-3xl p-4 sm:p-5 border border-emerald-200/80 shadow-sm">
             <p class="text-xs font-bold text-emerald-800">قازانجی ئەمڕۆ</p>
             <p id="dash-today-profit-iqd" class="text-2xl font-black text-emerald-700 mt-1">🔒 ••••</p>
-            <p id="dash-today-profit-usd" class="text-xs font-bold font-mono text-emerald-700/80 mt-0.5">تەنها بۆ خاوەن دوکان</p>
+            <p id="dash-today-profit-usd" class="text-xs font-bold font-mono text-emerald-700/80 mt-0.5 pro-usd-el">تەنها بۆ خاوەن دوکان</p>
           </div>
-          <div class="bg-amber-50 rounded-3xl p-4 sm:p-5 border border-amber-200/80 shadow-sm">
-            <p class="text-xs font-bold text-amber-800">قەرزمان لای مەشتەری</p>
-            <p id="dash-cust-debt-iqd" class="text-2xl font-black text-amber-700 mt-1">0 د.ع</p>
-            <p id="dash-cust-debt-usd" class="text-xs font-bold font-mono text-amber-700/80 mt-0.5">$0.00</p>
-          </div>
-          <div class="bg-rose-50 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-sm">
-            <p class="text-xs font-bold text-rose-800">قەرزی کۆمپانیاکان</p>
-            <p id="dash-sup-debt-iqd" class="text-2xl font-black text-rose-700 mt-1">0 د.ع</p>
-            <p id="dash-sup-debt-usd" class="text-xs font-bold font-mono text-rose-700/80 mt-0.5">$0.00</p>
-          </div>
-          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-            <p class="text-xs font-bold text-slate-500">کۆی گشتی فرۆشتن</p>
-            <p id="dash-all-sales-iqd" class="text-2xl font-black text-slate-900 mt-1">0 د.ع</p>
-            <p id="dash-all-sales-usd" class="text-xs font-bold font-mono text-slate-500 mt-0.5">$0.00</p>
-          </div>
-          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-            <p class="text-xs font-bold text-slate-500">کۆی گشتی قازانج</p>
-            <p id="dash-all-profit-iqd" class="text-2xl font-black text-emerald-700 mt-1">🔒 ••••</p>
-            <p id="dash-all-profit-usd" class="text-xs font-bold font-mono text-slate-500 mt-0.5">قفڵکراوە</p>
+          <div class="bg-indigo-50 rounded-3xl p-4 sm:p-5 border border-indigo-200/80 shadow-sm cursor-pointer box-press" onclick="switchTab('reports')">
+            <p class="text-xs font-bold text-indigo-800">کۆی گشتی و قەرزەکان</p>
+            <p class="text-sm font-black text-indigo-700 mt-2">لە بەشی ڕاپۆرتەکان <i class="fa-solid fa-arrow-left mr-1"></i></p>
+            <p class="text-[11px] font-semibold text-indigo-600 mt-1">فرۆشتن، قازانج، خەرجی، من قەرزارم</p>
           </div>
         </div>
 
@@ -452,17 +449,22 @@
       <section id="tab-pos" class="tab-section hidden tab-fade">
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-start">
           <div class="xl:col-span-8 space-y-4">
-            <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center gap-2">
-              <div class="relative flex-1 min-w-[180px]">
-                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
-                <input id="pos-search" type="text" placeholder="گەڕان بە ناو یان بارکۆد..." class="w-full pr-10 pl-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:bg-white" />
-                <button id="pos-search-clear" onclick="clearPosSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-circle-xmark"></i></button>
+            <div class="bg-white rounded-2xl p-3.5 border-2 border-indigo-200 shadow-md space-y-2.5 my-2">
+              <div class="search-barcode-row">
+                <div class="relative flex-1 min-w-0">
+                  <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                  <input id="pos-search" type="text" placeholder="گەڕان بە ناو یان بارکۆد..." class="w-full pr-10 pl-9 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:bg-white" />
+                  <button id="pos-search-clear" onclick="clearPosSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-circle-xmark"></i></button>
+                </div>
+                <button onclick="openScanner('pos')" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 box-press shadow-sm" title="سکێنکردنی بارکۆد">
+                  <i class="fa-solid fa-barcode text-base"></i><span>بارکۆد</span>
+                </button>
+                <label class="px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer border border-emerald-200" title="گەڕان بە وێنە">
+                  <i class="fa-solid fa-image text-base"></i><span class="hidden sm:inline">وێنە</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="findByPhoto(this)">
+                </label>
               </div>
-              <label class="px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer"><i class="fa-solid fa-image"></i> بە وێنە
-                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="findByPhoto(this)"></label>
-              <button onclick="openScanner('pos')" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center gap-1.5 shrink-0 box-press">
-                <i class="fa-solid fa-camera"></i><span class="hidden sm:inline">سکێن</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
               <button onclick="openCategoryModal()" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 box-press">
                 <i class="fa-solid fa-folder-plus"></i><span>خانەی نوێ</span>
               </button>
@@ -472,6 +474,7 @@
               <button onclick="openWantedModal()" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 box-press">
                 <i class="fa-solid fa-cart-plus"></i><span>نەماوە</span>
               </button>
+              </div>
             </div>
 
             <div id="pos-nested-header" class="hidden bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
@@ -625,12 +628,21 @@
         </div>
 
         <div class="inline-flex bg-slate-200/70 p-1 rounded-xl gap-1">
-          <button id="debt-subtab-customers" onclick="switchDebtSubTab('customers')" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-sm">قەرزی مەشتەرییەکان</button>
-          <button id="debt-subtab-suppliers" onclick="switchDebtSubTab('suppliers')" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-600">قەرزی کۆمپانیاکان</button>
+          <button id="debt-subtab-customers" onclick="switchDebtSubTab('customers')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm">خەڵک قەرزاری منە</button>
+          <button id="debt-subtab-suppliers" onclick="switchDebtSubTab('suppliers')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600">من قەرزارم (جملە)</button>
+          <button id="debt-subtab-expenses" onclick="switchDebtSubTab('expenses')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600">خەرجییەکانی دوکان</button>
         </div>
 
         <div id="debt-customers-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         <div id="debt-suppliers-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="debt-expenses-panel" class="hidden space-y-3">
+          <div class="flex justify-end">
+            <button onclick="openExpenseModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i><span>تۆمارکردنی خەرجیی دوکان</span>
+            </button>
+          </div>
+          <div id="debt-expenses-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
       </section>
 
       <!-- TAB 5: REPORTS & EXPENSES -->
@@ -655,9 +667,10 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white rounded-2xl p-4 border border-slate-200">
-            <p class="text-xs font-bold text-slate-500">کۆی فرۆشتن</p>
+            <p class="text-xs font-bold text-slate-500">کۆی گشتی فرۆشتن</p>
             <p id="rep-total-sales-iqd" class="text-xl font-black text-indigo-700 mt-1">0 د.ع</p>
-            <p id="rep-total-sales-usd" class="text-xs font-bold font-mono text-slate-500">$0.00</p>
+            <p id="rep-total-pieces" class="text-xs font-extrabold text-indigo-600 mt-0.5">0 پارچە</p>
+            <p id="rep-total-sales-usd" class="text-xs font-bold font-mono text-slate-500 pro-usd-el">$0.00</p>
           </div>
           <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200">
             <p class="text-xs font-bold text-emerald-800">قازانجی گشتی</p>
@@ -743,6 +756,20 @@
             </form>
           </div>
 
+          <div class="bg-gradient-to-l from-amber-50 to-orange-50 rounded-3xl p-5 border border-amber-200 shadow-sm space-y-3 md:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-black text-amber-900 text-sm flex items-center gap-2"><i class="fa-solid fa-crown text-amber-500"></i>بەرزکردنەوەی ئاستی بەرنامە (پاکێجی PRO)</h3>
+                <p class="text-xs text-amber-800 mt-1">بە چالاککردنی کۆد، نرخی دۆلار لە ناو بابەتەکاندا و بارکردنی وێنەی پسوولە و کاڵا بەردەست دەبن.</p>
+              </div>
+              <span id="pro-status-pill" class="px-3 py-1 rounded-full text-xs font-black bg-white text-amber-800 border border-amber-300">خۆڕایی (Free)</span>
+            </div>
+            <form onsubmit="activateProCode(event)" class="flex flex-wrap items-center gap-2">
+              <input id="pro-code-input" type="text" placeholder="کۆدی چالاککردن بنووسە..." class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl bg-white border border-amber-300 text-sm font-mono font-bold text-center" dir="ltr" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold box-press">چالاککردن</button>
+            </form>
+          </div>
+
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3 md:col-span-2">
             <h3 class="font-extrabold text-slate-900 text-sm">ڕەنگی بەرنامە (Theme)</h3>
             <div class="flex flex-wrap gap-2">
@@ -758,24 +785,21 @@
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 py-1.5 flex items-center justify-around">
-      <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-indigo-600 font-bold">
-        <i class="fa-solid fa-gauge-high text-base"></i><span class="text-[10px]">سەرەکی</span>
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 flex items-center justify-around">
+      <button data-tab="pos" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-indigo-600 font-bold">
+        <i class="fa-solid fa-cash-register text-base"></i><span class="text-[10px]">فرۆشتن</span>
       </button>
-      <button data-tab="pos" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-cash-register text-base"></i><span class="text-[10px]">POS</span>
-      </button>
-      <button data-tab="inventory" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold">
+      <button data-tab="inventory" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-semibold">
         <i class="fa-solid fa-boxes-stacked text-base"></i><span class="text-[10px]">کۆگا</span>
       </button>
-      <button data-tab="wanted" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold">
+      <button data-tab="wanted" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-semibold">
         <i class="fa-solid fa-cart-plus text-base"></i><span class="text-[10px]">بازاڕ</span>
       </button>
-      <button data-tab="debts" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-book-bookmark text-base"></i><span class="text-[10px]">قەرز</span>
+      <button data-tab="reports" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-semibold">
+        <i class="fa-solid fa-chart-line text-base"></i><span class="text-[10px]">ڕاپۆرت و قەرز</span>
       </button>
-      <button data-tab="reports" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-chart-line text-base"></i><span class="text-[10px]">ڕاپۆرت</span>
+      <button data-tab="owner" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-semibold">
+        <i class="fa-solid fa-sliders text-base"></i><span class="text-[10px]">ڕێکخستن</span>
       </button>
     </nav>
   </div>
@@ -1133,8 +1157,23 @@
           </div>
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-700 block mb-1">تێبینی</label>
-          <input id="entity-note" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          <label class="text-xs font-bold text-slate-700 block mb-1">شتومەکەکان / تێبینی (ئارەزوومەندانە)</label>
+          <input id="entity-note" type="text" placeholder="ئارەزوومەندانە: ناوی شتومەکەکان بنووسە..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700 block mb-1">🔔 ئاگادارکەرەوەی کاتی دانەوە / وەرگرتنەوە (ئارەزوومەندانە)</label>
+          <input id="entity-reminder" type="datetime-local" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:border-indigo-500" dir="ltr" />
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <label class="text-xs font-bold text-slate-700 block">📷 وێنەی پسوولە یان بابەت</label>
+          <div class="flex items-center gap-2">
+            <img id="entity-photo-preview" class="hidden w-14 h-14 rounded-lg object-cover border border-slate-300" alt="" />
+            <label class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-camera"></i> وێنە بگرە
+              <input id="entity-photo-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleEntityPhoto(this)" />
+            </label>
+            <button type="button" id="entity-photo-remove" onclick="removeEntityPhoto()" class="hidden px-2.5 py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">سڕینەوە</button>
+          </div>
+          <p class="text-[10px] font-bold text-amber-700">ئاگادار بە: ئەم وێنەیە دوای ٣ مانگ خۆکارانە دەسڕێتەوە (تۆماری قەرزەکە ناسڕێتەوە).</p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('entity-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold">پاشگەزبوونەوە</button>
@@ -1325,6 +1364,7 @@
         exchangeRate: 1500,
         theme: 'theme-blue',
         ownerPin: '0000',
+        isPro: false,
         categories: [...DEFAULT_CATEGORIES],
         products: [],
         wantedItems: [],
@@ -1380,6 +1420,7 @@
       exchangeRate: 1500,
       theme: 'theme-blue',
       ownerPin: '0000',
+      isPro: false,
       ownerUnlocked: false,
       pendingOwnerTab: null,
       categories: [...DEFAULT_CATEGORIES],
@@ -1418,7 +1459,7 @@
     let base = null, outbox = {}, inflight = {}, dataRef = null, dataCb = null, shopCb = null, shopRef = null, connected = false, synced = false;
 
     function toMap(src) {
-      const m = { v: 3, exchangeRate: src.exchangeRate, theme: src.theme, ownerPin: src.ownerPin };
+      const m = { v: 3, exchangeRate: src.exchangeRate, theme: src.theme, ownerPin: src.ownerPin, isPro: !!src.isPro };
       LISTS.forEach(name => {
         m[name] = {};
         const arr = Object.values(src[name] || []).filter(Boolean);
@@ -1435,6 +1476,7 @@
       state.exchangeRate = Number(m.exchangeRate) || 1500;
       state.theme = m.theme || 'theme-blue';
       state.ownerPin = m.ownerPin || '0000';
+      state.isPro = !!m.isPro;
       LISTS.forEach(name => {
         let arr = Object.values(m[name] || {}).filter(r => r && r.id);
         if (['products','customers','suppliers','wantedItems'].includes(name)) arr = arr.filter(r => r.name);
@@ -1468,7 +1510,7 @@
     }
 
     function diff(a, b) {
-      ['v','exchangeRate','theme','ownerPin'].forEach(k => { if (a[k] !== b[k]) queueOp(outbox, k, b[k]); });
+      ['v','exchangeRate','theme','ownerPin','isPro'].forEach(k => { if (a[k] !== b[k]) queueOp(outbox, k, b[k]); });
       LISTS.forEach(name => {
         const x = a[name] || {}, y = b[name] || {};
         Object.keys(x).forEach(id => { if (!y[id]) queueOp(outbox, `${name}/${id}`, null); });
@@ -1864,7 +1906,7 @@
       document.getElementById('admin-view').classList.add('hidden');
       document.getElementById('shop-view').classList.remove('hidden');
       showData(base ? applyOps(clone(base), {}) : toMap({ categories: clone(DEFAULT_CATEGORIES), exchangeRate: 1500, theme: 'theme-blue', ownerPin: '0000' }));
-      switchTab('dashboard');
+      switchTab('pos');
       attachSync();
     }
 
@@ -2119,13 +2161,10 @@
       const set = (id, v) => document.getElementById(id).textContent = v;
       const money = (id, iqd, hide) => { set(id + '-iqd', hide ? '🔒 ••••' : fmtIQD(iqd)); set(id + '-usd', hide ? 'تەنها بۆ خاوەن دوکان' : fmtUSD(usdOf(iqd))); };
       money('dash-today-sales', sum(today, saleTotalIQD), false);
+      const todayPieces = today.reduce((acc, s) => acc + (s.items || []).reduce((k, i) => k + (Number(i.qty) || 0), 0), 0);
+      const dpEl = document.getElementById('dash-today-pieces');
+      if (dpEl) dpEl.textContent = `${todayPieces} پارچە`;
       money('dash-today-profit', sum(today, saleProfitIQD), !own);
-      money('dash-all-sales', sum(live, saleTotalIQD), !own);
-      money('dash-all-profit', sum(live, saleProfitIQD), !own);
-      [['dash-cust-debt', state.customers], ['dash-sup-debt', state.suppliers]].forEach(([id, list]) => {
-        set(id + '-iqd', own ? fmtIQD(sum(list, balIQD)) : '🔒 ••••');
-        set(id + '-usd', own ? '+ ' + fmtUSD(sum(list, balUSD)) : 'تەنها بۆ خاوەن دوکان');
-      });
 
       const lowItems = state.products.filter(p => !p.isService && Number(p.stock) <= 3);
       document.getElementById('dash-low-count').textContent = lowItems.length;
@@ -2698,11 +2737,18 @@
     // =========================================
     window.switchDebtSubTab = (sub) => {
       state.debtSubTab = sub;
-      document.getElementById('debt-subtab-customers').className = sub === 'customers' ? 'px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-sm' : 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600';
-      document.getElementById('debt-subtab-suppliers').className = sub === 'suppliers' ? 'px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-sm' : 'px-4 py-2 rounded-lg text-sm font-bold text-slate-600';
+      const clsOn = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm';
+      const clsOff = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600';
+      document.getElementById('debt-subtab-customers').className = sub === 'customers' ? clsOn : clsOff;
+      document.getElementById('debt-subtab-suppliers').className = sub === 'suppliers' ? clsOn : clsOff;
+      const expTab = document.getElementById('debt-subtab-expenses');
+      if (expTab) expTab.className = sub === 'expenses' ? clsOn : clsOff;
       document.getElementById('debt-customers-panel').classList.toggle('hidden', sub !== 'customers');
       document.getElementById('debt-suppliers-panel').classList.toggle('hidden', sub !== 'suppliers');
-      document.getElementById('add-debt-action-btn').onclick = () => openAddEntityModal(sub === 'customers' ? 'customer' : 'supplier');
+      const expPanel = document.getElementById('debt-expenses-panel');
+      if (expPanel) expPanel.classList.toggle('hidden', sub !== 'expenses');
+      document.getElementById('add-debt-action-btn').onclick = () => sub === 'expenses' ? openExpenseModal() : openAddEntityModal(sub === 'customers' ? 'customer' : 'supplier');
+      if (sub === 'expenses') renderDebtExpenses();
     };
     window.openAddEntityModal = (type) => {
       document.getElementById('entity-form').reset();
@@ -2873,6 +2919,9 @@
         document.getElementById(id + '-iqd').textContent = state.ownerUnlocked ? fmtIQD(v) : '🔒';
         document.getElementById(id + '-usd').textContent = state.ownerUnlocked ? fmtUSD(usdOf(v)) : '';
       });
+      const repPieces = live.reduce((acc, s) => acc + (s.items || []).reduce((k, i) => k + (Number(i.qty) || 0), 0), 0);
+      const rpEl = document.getElementById('rep-total-pieces');
+      if (rpEl) rpEl.textContent = state.ownerUnlocked ? `${repPieces} پارچە` : '🔒';
       document.getElementById('rep-roundoff').textContent = state.ownerUnlocked ? fmtIQD(rounded) : '🔒';
       if (!state.ownerUnlocked) { document.getElementById('reports-sales-body').innerHTML = document.getElementById('reports-expenses-body').innerHTML = ''; return; }
       document.getElementById('rep-sales-count').textContent = `${sales.length} پسوولە`;
@@ -2916,6 +2965,189 @@
         });
       }
     });
+
+    // =========================================
+    // PRO PACKAGE, 3-MONTH PHOTO CLEANUP, REMINDERS & DEBT EXPENSES
+    // =========================================
+    const THREE_MONTHS_MS = 90 * 24 * 60 * 60 * 1000;
+    let pendingEntityPhoto = null;
+
+    window.activateProCode = (e) => {
+      e.preventDefault();
+      const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
+      if (code === 'PRO2026' || code === 'FROSHGA2026') {
+        state.isPro = true;
+        saveCurrentShopData();
+        applyProUI();
+        renderAll();
+        showToast('پیرۆزە! پاکێجی PRO بە سەرکەوتوویی چالاک کرا');
+      } else {
+        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
+      }
+    };
+
+    function applyProUI() {
+      const pill = document.getElementById('pro-status-pill');
+      if (pill) {
+        pill.textContent = state.isPro ? 'چالاککراوە (PRO) ✓' : 'خۆڕایی (Free)';
+        pill.className = state.isPro
+          ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300'
+          : 'px-3 py-1 rounded-full text-xs font-black bg-white text-amber-800 border border-amber-300';
+      }
+      document.querySelectorAll('.pro-usd-el').forEach(el => {
+        el.style.display = state.isPro ? '' : 'none';
+      });
+    }
+
+    function showEntityPhotoPreview(src) {
+      const ok = String(src || '').startsWith('data:image/');
+      const img = document.getElementById('entity-photo-preview');
+      const rem = document.getElementById('entity-photo-remove');
+      if (img) { img.classList.toggle('hidden', !ok); if (ok) img.src = src; }
+      if (rem) rem.classList.toggle('hidden', !ok);
+    }
+
+    window.removeEntityPhoto = () => {
+      pendingEntityPhoto = { photoData: null, photoDate: null };
+      showEntityPhotoPreview('');
+    };
+
+    window.handleEntityPhoto = (input) => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      if (!state.isPro) {
+        showToast('بارکردنی وێنە بۆ پاکێجی PROـیە (لە ڕێکخستن چالاکی بکە)', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.55);
+          pendingEntityPhoto = { photoData: dataUrl, photoDate: Date.now() };
+          showEntityPhotoPreview(dataUrl);
+          showToast('وێنەکە پەستێوەرکرا و ئامادەیە');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function cleanupExpiredDebtPhotos() {
+      const now = Date.now();
+      let changed = false;
+      ['customers', 'suppliers'].forEach(key => {
+        (state[key] || []).forEach(e => {
+          if (e.photoData && !e.keepPhoto && e.photoDate && (now - e.photoDate > THREE_MONTHS_MS)) {
+            e.photoData = null; // Deletes ONLY the photo, never the debt record!
+            e.photoExpired = true;
+            changed = true;
+          }
+        });
+      });
+      if (changed) saveCurrentShopData();
+    }
+
+    function checkDebtReminders() {
+      const now = Date.now();
+      let changed = false;
+      ['customers', 'suppliers'].forEach(key => {
+        (state[key] || []).forEach(e => {
+          if (e.reminderAt && !e.reminded) {
+            const target = new Date(e.reminderAt).getTime();
+            if (target && now >= target) {
+              e.reminded = true;
+              changed = true;
+              const msg = key === 'suppliers'
+                ? `کاتی دانەوەی قەرزە بۆ: ${e.name} (${fmtBal(balIQD(e), balUSD(e))})`
+                : `کاتی وەرگرتنەوەی قەرزە لە: ${e.name} (${fmtBal(balIQD(e), balUSD(e))})`;
+              showToast('🔔 ' + msg, 'info');
+              if ('Notification' in window && Notification.permission === 'granted') {
+                try { new Notification('ئاگادارکەرەوەی قەرز', { body: msg }); } catch (err) {}
+              }
+            }
+          }
+        });
+      });
+      if (changed) saveCurrentShopData();
+    }
+    setInterval(checkDebtReminders, 30000);
+
+    function renderDebtExpenses() {
+      const el = document.getElementById('debt-expenses-list');
+      if (!el) return;
+      const list = state.expenses || [];
+      el.innerHTML = list.length === 0
+        ? `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">هیچ خەرجییەک تۆمار نەکراوە.</div>`
+        : list.map(x => `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">${x.title}</h4>
+              <p class="text-[10px] text-slate-400 font-mono mt-0.5" dir="ltr">${fmtDateTime(x.createdAt)}</p>
+            </div>
+            <div class="text-left">
+              <p class="font-black text-rose-600 text-sm">${fmtIQD(expIQD(x))}</p>
+              <button onclick="deleteExpense('${x.id}')" class="text-[10px] text-rose-500 font-bold mt-1">سڕینەوە</button>
+            </div>
+          </div>`).join('');
+    }
+
+    // Hook openAddEntityModal, editEntity, handleSaveEntity to carry reminderAt & photoData
+    const _origOpenAddEntity = window.openAddEntityModal;
+    window.openAddEntityModal = (type) => {
+      pendingEntityPhoto = null;
+      showEntityPhotoPreview('');
+      const rem = document.getElementById('entity-reminder');
+      if (rem) rem.value = '';
+      _origOpenAddEntity(type);
+    };
+
+    const _origEditEntity = window.editEntity;
+    window.editEntity = (type, id) => {
+      _origEditEntity(type, id);
+      const list = type === 'customer' ? state.customers : state.suppliers;
+      const e = list.find(x => x.id === id);
+      if (e) {
+        pendingEntityPhoto = null;
+        showEntityPhotoPreview(e.photoData);
+        const rem = document.getElementById('entity-reminder');
+        if (rem) rem.value = e.reminderAt || '';
+      }
+    };
+
+    const _origHandleSaveEntity = window.handleSaveEntity;
+    window.handleSaveEntity = (ev) => {
+      const type = document.getElementById('entity-type').value;
+      const editId = document.getElementById('entity-edit-id').value;
+      const remVal = (document.getElementById('entity-reminder') || {}).value || null;
+      _origHandleSaveEntity(ev);
+      const list = type === 'customer' ? state.customers : state.suppliers;
+      const target = editId ? list.find(x => x.id === editId) : list[0];
+      if (target) {
+        if (remVal) { target.reminderAt = remVal; target.reminded = false; }
+        if (pendingEntityPhoto) {
+          target.photoData = pendingEntityPhoto.photoData;
+          target.photoDate = pendingEntityPhoto.photoDate;
+          pendingEntityPhoto = null;
+        }
+        saveCurrentShopData();
+        renderDebts();
+      }
+    };
+
+    const _origRenderAll = renderAll;
+    renderAll = function() {
+      _origRenderAll();
+      applyProUI();
+      cleanupExpiredDebtPhotos();
+      if (state.debtSubTab === 'expenses') renderDebtExpenses();
+    };
   </script>
 </body>
 </html>
