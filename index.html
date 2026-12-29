@@ -2652,15 +2652,45 @@
     // BARCODE SCANNER & PRINT
     // =========================================
     window.openScanner = async (mode) => {
-      state.scannerMode = mode; document.getElementById('scanner-modal').classList.remove('hidden');
+      state.scannerMode = mode;
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('hidden');
       try {
-        if (typeof Html5Qrcode === 'undefined') throw new Error('missing');
-        if (!state.html5QrCode) state.html5QrCode = new Html5Qrcode("qr-reader");
-        await state.html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 150 } }, (txt) => { onBarcodeScanned(txt); closeScanner(); }, () => {});
-      } catch (err) { showToast('کامێرا نەکرایەوە — بە دەست بارکۆد بنووسە.', 'error'); }
+        if (typeof Html5Qrcode === 'undefined') throw new Error('کتێبخانەی سکێنەر بار نەکراوە (ئینتەرنێت بپشکنە)');
+        // ئەگەر پێشتر کرابووەوە، بە تەواوی دایخە و دانەیەکی نوێ دروست بکە
+        if (state.html5QrCode) {
+          try { if (state.html5QrCode.isScanning) await state.html5QrCode.stop(); } catch (e) {}
+          try { await state.html5QrCode.clear(); } catch (e) {}
+          state.html5QrCode = null;
+        }
+        const qrReader = document.getElementById('qr-reader');
+        if (qrReader) qrReader.innerHTML = '';
+        state.html5QrCode = new Html5Qrcode("qr-reader");
+        const config = { fps: 12, qrbox: { width: 250, height: 150 }, aspectRatio: 1.333 };
+        const onSuccess = (txt) => { onBarcodeScanned(txt); closeScanner(); };
+
+        // یەکەم هەوڵ: کامێرای پشتەوە (environment)
+        try {
+          await state.html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
+        } catch (err1) {
+          // دووەم هەوڵ: هەر کامێرایەکی بەردەست لەسەر ئامێرەکە (مۆبایل یان لاپتۆپ)
+          const cams = await Html5Qrcode.getCameras();
+          if (!cams || !cams.length) throw new Error('هیچ کامێرایەک نەدۆزرایەوە');
+          const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
+          await state.html5QrCode.start(backCam.id, config, onSuccess, () => {});
+        }
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'ڕێگە بە کامێرا نەدراوە';
+        showToast('کامێرا نەکرایەوە: ' + msg, 'error');
+        modal.classList.add('hidden');
+      }
     };
     window.closeScanner = async () => {
-      if (state.html5QrCode && state.html5QrCode.isScanning) { try { await state.html5QrCode.stop(); } catch (e) {} }
+      if (state.html5QrCode) {
+        try { if (state.html5QrCode.isScanning) await state.html5QrCode.stop(); } catch (e) {}
+        try { await state.html5QrCode.clear(); } catch (e) {}
+        state.html5QrCode = null;
+      }
       document.getElementById('scanner-modal').classList.add('hidden');
     };
     function onBarcodeScanned(code) {
@@ -3383,24 +3413,35 @@
             _audioCtx = new AC();
           }
           if (_audioCtx.state === 'suspended') _audioCtx.resume();
-          const osc = _audioCtx.createOscillator();
-          const gain = _audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(_audioCtx.destination);
+          const now = _audioCtx.currentTime;
           if (type === 'err') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, _audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.18, _audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.18);
-            osc.start();
-            osc.stop(_audioCtx.currentTime + 0.18);
+            // دوو بیپی نزم بۆ هەڵە (وەک جیهازی بارکۆدی سوپەرمارکێت)
+            [0, 0.14].forEach(offset => {
+              const osc = _audioCtx.createOscillator();
+              const gain = _audioCtx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(320, now + offset);
+              gain.gain.setValueAtTime(0.0001, now + offset);
+              gain.gain.linearRampToValueAtTime(0.2, now + offset + 0.005);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+              osc.connect(gain);
+              gain.connect(_audioCtx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.12);
+            });
           } else {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1400, _audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.22, _audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.08);
-            osc.start();
-            osc.stop(_audioCtx.currentTime + 0.08);
+            // بیپی ڕەسەنی جیهازی بارکۆد (تیژ، کورت، ڕوون: 2800Hz square wave)
+            const osc = _audioCtx.createOscillator();
+            const gain = _audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(2800, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.004);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+            osc.connect(gain);
+            gain.connect(_audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
           }
         } catch (e) {}
       };
