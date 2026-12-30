@@ -286,7 +286,6 @@
                 <th class="px-4 py-3.5">ژمارە مۆبایل</th>
                 <th class="px-4 py-3.5">دۆخ</th>
                 <th class="px-4 py-3.5">بەسەرچوون</th>
-                <th class="px-4 py-3.5">PRO تا</th>
                 <th class="px-4 py-3.5 text-center">کردارەکان</th>
               </tr>
             </thead>
@@ -376,9 +375,6 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="switchTab('dashboard')" class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-sm" title="ئاماری ئەمڕۆ">
-          <i class="fa-solid fa-gauge-high"></i>
-        </button>
         <button onclick="handleOwnerLockClick()" class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-sm" title="قفڵی خاوەن دوکان">
           <i id="mobile-lock-icon" class="fa-solid fa-lock text-amber-600"></i>
         </button>
@@ -767,20 +763,19 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-black text-amber-900 text-sm flex items-center gap-2"><i class="fa-solid fa-crown text-amber-500"></i>بەرزکردنەوەی ئاستی بەرنامە (پاکێجی PRO)</h3>
-                <p class="text-xs text-amber-800 mt-1">بە پاکێجی PRO، نرخی دۆلار لە ناو بابەتەکاندا و بارکردنی وێنەی پسوولە و کاڵا بەردەست دەبن.</p>
+                <p class="text-xs text-amber-800 mt-1">بە چالاککردنی کۆد، نرخی دۆلار لە ناو بابەتەکاندا و بارکردنی وێنەی پسوولە و کاڵا بەردەست دەبن.</p>
               </div>
               <span id="pro-status-pill" class="px-3 py-1 rounded-full text-xs font-black bg-white text-amber-800 border border-amber-300">خۆڕایی (Free)</span>
             </div>
-            <p id="pro-until-text" class="text-xs font-bold text-amber-900"></p>
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-200/70">
-              <select id="pro-plan-select" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl bg-white border border-amber-300 text-xs font-bold">
-                <option value="تێستی ٥ ڕۆژە">🎁 تێستی ٥ ڕۆژە (خۆڕایی، یەک جار)</option>
-                <option value="١ مانگ">١ مانگ — ٥,٠٠٠ د.ع</option>
-                <option value="٣ مانگ">٣ مانگ — ١٢,٥٠٠ د.ع</option>
-                <option value="٦ مانگ">٦ مانگ — ٢٢,٥٠٠ د.ع</option>
-                <option value="١٢ مانگ">١٢ مانگ — ٤٠,٠٠٠ د.ع</option>
-              </select>
-              <button type="button" onclick="requestPro()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold box-press">ناردنی داواکاری بە واتسئەپ</button>
+            <form onsubmit="activateProCode(event)" class="flex flex-wrap items-center gap-2">
+              <input id="pro-code-input" type="text" placeholder="کۆدی چالاککردن بنووسە..." class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl bg-white border border-amber-300 text-sm font-mono font-bold text-center" dir="ltr" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold box-press">چالاککردن</button>
+            </form>
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/70">
+              <button type="button" onclick="requestFiveDayTrial()" class="px-4 py-2 rounded-xl bg-white border-2 border-amber-400 text-amber-900 text-xs font-extrabold box-press">
+                🎁 داواکردنی تێستی ٥ ڕۆژەی PRO
+              </button>
+              <span id="trial-req-display" class="text-xs font-mono font-black text-amber-900" dir="ltr"></span>
             </div>
           </div>
 
@@ -812,22 +807,13 @@
 
     <!-- Mobile Bottom Navigation (3 buttons) -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex items-center justify-around">
-      <button data-tab="pos" onclick="handlePosDoubleTap()" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-indigo-600 font-bold">
+      <button data-tab="pos" onclick="handlePosDoubleTap()" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-indigo-600 font-bold">
         <i class="fa-solid fa-cash-register text-lg"></i><span class="text-[11px]">فرۆشتن</span>
       </button>
-      <button data-tab="inventory" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-boxes-stacked text-lg"></i><span class="text-[10px]">کۆگا</span>
+      <button data-tab="reports" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-500 font-semibold">
+        <i class="fa-solid fa-chart-line text-lg"></i><span class="text-[11px]">ڕاپۆرت و قەرز</span>
       </button>
-      <button data-tab="wanted" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-cart-plus text-lg"></i><span class="text-[10px]">بازاڕ</span>
-      </button>
-      <button data-tab="debts" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-book-bookmark text-lg"></i><span class="text-[10px]">قەرز</span>
-      </button>
-      <button data-tab="reports" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-chart-line text-lg"></i><span class="text-[11px]">ڕاپۆرت</span>
-      </button>
-      <button data-tab="owner" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-slate-500 font-semibold">
+      <button data-tab="owner" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-500 font-semibold">
         <i class="fa-solid fa-sliders text-lg"></i><span class="text-[11px]">ڕێکخستنەکان</span>
       </button>
     </nav>
@@ -1128,12 +1114,6 @@
       <div class="p-4 space-y-3">
         <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-100"></div>
         <p class="text-xs text-center text-slate-500">کامێرای مۆبایلەکەت ڕابگرە بەرامبەر بارکۆدی کاڵاکە</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="switchScannerCamera()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold"><i class="fa-solid fa-camera-rotate"></i> گۆڕینی کامێرا</button>
-          <label class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold text-center cursor-pointer"><i class="fa-solid fa-camera"></i> وێنە بگرە
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFromPhoto(this)">
-          </label>
-        </div>
       </div>
     </div>
   </div>
@@ -1361,7 +1341,6 @@
       </div>
       <ul class="space-y-2.5 text-xs font-semibold list-disc pr-5">
         <li><strong>بەرپرسیارێتی تەواو:</strong> تەنیا خۆت بەرپرسیاریت لە بەڕێوەبردن و تۆماری کارەکانی دوکانەکەت، مەگەر خۆت وشەی نهێنی (Password) یان ڕەمزی خاوەن دوکان (PIN) بدەیتە کەسێکی تر.</li>
-        <li><strong>١٠ ڕۆژ تاقیکردنەوەی خۆڕایی:</strong> بەرنامەکە بۆ ماوەی ١٠ ڕۆژ بە خۆڕاییە بۆ هەموو دوکانێکی نوێ.</li>
         <li><strong>پشتگیری ئامێرەکان:</strong> سیستەمەکە پشتگیری تەواو لە خوێندنەوەی بارکۆد بە کامێرای مۆبایل، کامێرای لاپتۆپ و سکێنەری بلوتوس/USB دەکات.</li>
         <li><strong>دروستکردن و چاپی بارکۆد:</strong> دەتوانیت بارکۆدی تایبەت بە ناو و ژمارەی کاڵاکان (وەک charger0001، speaker0001) دروست بکەیت، دایبگریت (PNG) و چاپی بکەیت.</li>
       </ul>
@@ -1440,7 +1419,6 @@
     const SHOPS_KEY = 'saas_mobile_shops_registry_v2';
     const SESSION_KEY = 'saas_mobile_current_session_v2';
     const ADMIN_EMAIL = 'idrowscenter@gmail.com';
-    const ADMIN_WHATSAPP = ''; // ژمارەی واتسئەپی خۆت لێرە بنووسە، بۆ نموونە: 9647501234567
     const phoneToEmail = (phone) => {
       let p = String(phone || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
       if (p.includes('@')) return p.toLowerCase();
@@ -1484,9 +1462,9 @@
     const cacheKey = (id) => `saas_shop_v3_${id}`;
     const clone = (o) => JSON.parse(JSON.stringify(o));
     // پاککردنەوەی هەموو دەقێک لە کۆدی زیانبەخش
-    const BAD = { '&':'＆', '<':'‹', '>':'›', '"':'”', "'":'’', '`':'’', '\\':'/' };
+    const BAD = { '<':'‹', '>':'›', '"':'”', "'":'’', '`':'’', '\\':'/' };
     function clean(v) {
-      if (typeof v === 'string') return v.replace(/[&<>"'`\\]/g, c => BAD[c]);
+      if (typeof v === 'string') return v.replace(/[<>"'`\\]/g, c => BAD[c]);
       if (v && typeof v === 'object') { for (const k in v) v[k] = clean(v[k]); }
       return v;
     }
@@ -1496,7 +1474,6 @@
 
     function toMap(src) {
       const m = { v: 3, exchangeRate: src.exchangeRate, theme: src.theme, ownerPin: src.ownerPin, isPro: !!src.isPro };
-      ['pinResetSeen','appFont'].forEach(k => { if (src[k]) m[k] = src[k]; });
       LISTS.forEach(name => {
         m[name] = {};
         const arr = Object.values(src[name] || []).filter(Boolean);
@@ -1514,8 +1491,6 @@
       state.theme = m.theme || 'theme-blue';
       state.ownerPin = m.ownerPin || '0000';
       state.isPro = !!m.isPro;
-      state.pinResetSeen = m.pinResetSeen || 0;
-      state.appFont = m.appFont || null;
       LISTS.forEach(name => {
         let arr = Object.values(m[name] || {}).filter(r => r && r.id);
         if (['products','customers','suppliers','wantedItems'].includes(name)) arr = arr.filter(r => r.name);
@@ -1549,7 +1524,7 @@
     }
 
     function diff(a, b) {
-      ['v','exchangeRate','theme','ownerPin','isPro','pinResetSeen','appFont'].forEach(k => { if (a[k] !== b[k]) queueOp(outbox, k, b[k]); });
+      ['v','exchangeRate','theme','ownerPin','isPro'].forEach(k => { if (a[k] !== b[k]) queueOp(outbox, k, b[k]); });
       LISTS.forEach(name => {
         const x = a[name] || {}, y = b[name] || {};
         Object.keys(x).forEach(id => { if (!y[id]) queueOp(outbox, `${name}/${id}`, null); });
@@ -1635,20 +1610,6 @@
       document.body.classList.remove('theme-blue', 'theme-emerald', 'theme-purple', 'theme-amber', 'theme-dark');
       document.body.classList.add(state.theme);
       initCategorySelects(); updateRateBadges(); renderAll();
-      applyFont();
-    }
-
-    function applyFont() {
-      const font = state.appFont && window.v6IsProActive && window.v6IsProActive() ? state.appFont : 'Vazirmatn';
-      document.body.style.fontFamily = `'${font}', system-ui, sans-serif`;
-    }
-    // ئەدمین داوای گێڕانەوەی PIN کردووە
-    function applyPinReset() {
-      const t = Number(state.currentShop && state.currentShop.pinReset) || 0;
-      if (!synced || !base || t <= (state.pinResetSeen || 0)) return;
-      state.ownerPin = '0000'; state.pinResetSeen = t; state.ownerUnlocked = false;
-      saveCurrentShopData(); updateOwnerLockUI(); renderAll();
-      showToast('PIN گەڕایەوە بۆ 0000، ئێستا بیگۆڕە', 'info');
     }
 
     function attachSync() {
@@ -1673,7 +1634,7 @@
         base = applyOps(clone(remote), outbox);
         writeCache();
         showData(clone(base));
-        synced = true; applyPinReset(); flush();
+        synced = true; flush();
       }, () => { showToast('ڕێگەت نییە داتا بخوێنیتەوە (Rules)', 'error'); });
 
       shopRef = rtdb.ref(`saas/shops/${shopId}`);
@@ -1684,7 +1645,6 @@
         state.currentShop = clean(s);
         localStorage.setItem(SESSION_KEY, JSON.stringify({ role: 'shop', shopId: s.shopId, shop: s }));
         updateRateBadges();
-        if (base) { renderAll(); applyFont(); applyPinReset(); }
       });
     }
 
@@ -1799,7 +1759,6 @@
       if (state.ownerUnlocked) {
         state.ownerUnlocked = false; updateOwnerLockUI();
         document.getElementById('history-modal').classList.add('hidden');
-        document.getElementById('product-modal').classList.add('hidden');
         if (OWNER_TABS.some(t => !document.getElementById(`tab-${t}`).classList.contains('hidden'))) switchTab('dashboard');
         renderAll(); showToast('دۆخی خاوەن دوکان قفڵکرا', 'info');
       } else {
@@ -1810,37 +1769,14 @@
       }
     };
 
-    window.requestPro = () => {
-      const s = state.currentShop; if (!s) return;
-      const msg = `داواکاری PRO\nدوکان: ${s.shopName}\nمۆبایل: ${s.phone || ''}\nپلان: ${document.getElementById('pro-plan-select').value}`;
-      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
-    };
-
-    // دوای ٥ هەوڵی هەڵە، ١ خولەک قفڵ دەبێت
-    const pinGuardKey = () => `pin_guard_${state.currentShop ? state.currentShop.shopId : ''}`;
-    const pinGuard = () => { try { return JSON.parse(localStorage.getItem(pinGuardKey())) || {}; } catch (e) { return {}; } };
-    function pinLocked() {
-      const left = Math.ceil(((pinGuard().until || 0) - Date.now()) / 1000);
-      if (left > 0) showToast(`زۆر هەوڵت دا، ${left} چرکە چاوەڕێ بکە`, 'error');
-      return left > 0;
-    }
-    function pinFail() {
-      const n = (pinGuard().n || 0) + 1;
-      localStorage.setItem(pinGuardKey(), JSON.stringify(n >= 5 ? { n: 0, until: Date.now() + 60000 } : { n }));
-      document.getElementById('pin-input').value = '';
-      document.getElementById('pin-error').classList.remove('hidden');
-    }
-
     window.submitOwnerPin = (e) => {
       e.preventDefault();
-      if (pinLocked()) return;
       if (document.getElementById('pin-input').value.trim() === String(state.ownerPin || '0000')) {
-        localStorage.removeItem(pinGuardKey());
         state.ownerUnlocked = true; closeModal('pin-modal'); updateOwnerLockUI(); renderAll();
         if (state.pendingOwnerTab) { switchTab(state.pendingOwnerTab); state.pendingOwnerTab = null; }
         showToast('دۆخی خاوەن دوکان کرایەوە');
         if (state.ownerPin === '0000') showToast('PIN هێشتا 0000 ـە، لە ڕێکخستن بیگۆڕە', 'error');
-      } else pinFail();
+      } else document.getElementById('pin-error').classList.remove('hidden');
     };
 
     window.changeOwnerPin = (e) => {
@@ -2115,7 +2051,7 @@
       document.getElementById('adm-suspended-shops').textContent = shops.filter(s => s.status === 'suspended').length;
       const list = filter === 'all' ? shops : shops.filter(s => s.status === filter);
       const tbody = document.getElementById('adm-shops-tbody');
-      if (list.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">هیچ دوکانێک لەم دۆخەدا نییە.</td></tr>`; return; }
+      if (list.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">هیچ دوکانێک لەم دۆخەدا نییە.</td></tr>`; return; }
       tbody.innerHTML = list.map(s => {
         const badge = s.status === 'active' ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">چالاک</span>`
           : s.status === 'pending' ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">چاوەڕوان</span>`
@@ -2126,17 +2062,11 @@
           <td class="px-4 py-3.5 font-mono text-xs font-bold text-slate-700" dir="ltr">${s.phone}</td>
           <td class="px-4 py-3.5">${badge}</td>
           <td class="px-4 py-3.5 font-mono text-xs text-slate-600" dir="ltr">${expText}</td>
-          <td class="px-4 py-3.5 font-mono text-xs font-bold text-amber-700" dir="ltr">${Number(s.proUntil) > Date.now() ? new Date(s.proUntil).toLocaleDateString('en-CA') : '---'}</td>
           <td class="px-4 py-3.5"><div class="flex flex-wrap items-center justify-center gap-1.5">
             ${s.status !== 'active' ? `<button onclick="adminSetShopStatus('${s.shopId}', 'active', 10)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">پەسەندکردن (١٠ ڕۆژ)</button>` : ''}
             <button onclick="adminExtendShop('${s.shopId}', 30)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold">+٣٠ ڕۆژ</button>
             <button onclick="adminExtendShop('${s.shopId}', 365)" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">+١ ساڵ</button>
             ${s.status !== 'suspended' ? `<button onclick="adminSetShopStatus('${s.shopId}', 'suspended', 0)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">ڕاگرتن</button>` : ''}
-            <span class="w-full"></span>
-            ${s.proTrialUsed ? '' : `<button onclick="adminGrantPro('${s.shopId}', 0)" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-bold">PRO تێست ٥ ڕۆژ</button>`}
-            ${[1, 3, 6, 12].map(m => `<button onclick="adminGrantPro('${s.shopId}', ${m})" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold">PRO +${m} مانگ</button>`).join('')}
-            ${Number(s.proUntil) > Date.now() ? `<button onclick="adminCancelPro('${s.shopId}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">لابردنی PRO</button>` : ''}
-            <button onclick="adminResetPin('${s.shopId}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">گێڕانەوەی PIN</button>
           </div></td>
         </tr>`;
       }).join('');
@@ -2156,22 +2086,6 @@
       const from = (s.expiresAt && new Date(s.expiresAt) > new Date()) ? new Date(s.expiresAt) : new Date();
       from.setDate(from.getDate() + days);
       updateShop(s, { expiresAt: from.toISOString(), status: 'active' }, `${days} ڕۆژ بۆ ${s.shopName} زیادکرا`);
-    };
-
-    // PRO و PIN: تەنها ئەدمین (Firebase Rules ڕێگە بە دوکان نادەن)
-    const findShop = (id) => getShops().find(x => x.shopId === id);
-    window.adminGrantPro = (shopId, months) => {
-      const s = findShop(shopId); if (!s || (!months && s.proTrialUsed)) return;
-      const d = new Date(Math.max(Date.now(), Number(s.proUntil) || 0));
-      if (months) d.setMonth(d.getMonth() + months); else d.setDate(d.getDate() + 5);
-      askConfirm(`${s.shopName}: PRO تا ${d.toLocaleDateString('en-CA')} ؟`, () =>
-        updateShop(s, months ? { proUntil: d.getTime() } : { proUntil: d.getTime(), proTrialUsed: true }, 'PRO چالاککرا'));
-    };
-    window.adminCancelPro = (shopId) => {
-      const s = findShop(shopId); if (s) askConfirm(`PRO لە ${s.shopName} لاببرێت؟`, () => updateShop(s, { proUntil: null }, 'PRO لابرا'));
-    };
-    window.adminResetPin = (shopId) => {
-      const s = findShop(shopId); if (s) askConfirm(`PINی ${s.shopName} بگەڕێتەوە بۆ 0000 ؟`, () => updateShop(s, { pinReset: Date.now() }, 'داواکاری نێردرا'));
     };
 
     // =========================================
@@ -2229,8 +2143,8 @@
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(b => {
         b.className = b.dataset.tab === tabId
-          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-indigo-600 font-bold'
-          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl text-slate-500 font-semibold';
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-indigo-600 font-bold'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold';
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -2343,7 +2257,7 @@
 
     const posSearchEl = document.getElementById('pos-search');
     if (posSearchEl) {
-      posSearchEl.addEventListener('input', () => renderPOSView());
+      posSearchEl.addEventListener('input', renderPOSView);
       posSearchEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -2687,7 +2601,6 @@
       updateProductPricePreview(); document.getElementById('product-modal').classList.remove('hidden');
     };
     window.editProduct = (id) => {
-      if (!state.ownerUnlocked) return needOwner();
       const p = state.products.find(x => x.id === id); if (!p) return;
       pendingPhoto = null; showProductPhoto(p.img);
       document.getElementById('prod-id').value = p.id; document.getElementById('prod-name').value = p.name || '';
@@ -2706,7 +2619,6 @@
     window.handleSaveProduct = (e) => {
       e.preventDefault();
       const id = document.getElementById('prod-id').value, cur = document.getElementById('prod-input-currency').value;
-      if (id && !state.ownerUnlocked) return needOwner();
       const r = Number(state.exchangeRate) || 1500;
       const rawCost = Number(document.getElementById('prod-cost').value) || 0;
       const rawPrice = Number(document.getElementById('prod-price').value) || 0;
@@ -2738,106 +2650,49 @@
     // =========================================
     // BARCODE SCANNER & PRINT
     // =========================================
-    const CAM_KEY = 'pos_scanner_camera';
-    let scanCams = [], scanRun = 0, scanQueue = Promise.resolve();
-
-    // کامێراکانی پشتەوە، سەرەکییەکە یەکەم (لە ئەندرۆید ژمارەی بچووکترە)
-    function backCameras(cams) {
-      const back = cams.filter(c => /back|rear|environment/i.test(c.label));
-      const rank = c => /ultra|wide|tele|macro|depth/i.test(c.label) ? 1000 : Number((c.label.match(/camera2? (\d+)/i) || [])[1] ?? 500);
-      return back.sort((a, b) => rank(a) - rank(b));
-    }
-
-    async function stopScanner() {
-      const q = state.html5QrCode; state.html5QrCode = null;
-      if (!q) return;
-      try { if (q.isScanning) await q.stop(); } catch (e) {}
-      try { q.clear(); } catch (e) {}
-    }
-
-    function newScanner() {
-      document.getElementById('qr-reader').innerHTML = '';
-      return new Html5Qrcode('qr-reader', { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-    }
-
-    async function startCamera(run, camId) {
-      await stopScanner();
-      if (run !== scanRun) return;
-      const q = state.html5QrCode = newScanner();
-      let done = false;
-      const onSuccess = async (txt) => {
-        if (done || run !== scanRun) return; // تەنها یەک جار زیاد بکرێت
-        done = true;
-        await closeScanner();
-        onBarcodeScanned(txt);
-      };
-      const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
-      if (camId) video.deviceId = { exact: camId }; else video.facingMode = 'environment';
-      const config = {
-        fps: 10, videoConstraints: video,
-        qrbox: (w, h) => ({ width: Math.max(50, Math.floor(w * 0.85)), height: Math.max(50, Math.floor(h * 0.5)) })
-      };
-      await q.start(camId || { facingMode: 'environment' }, config, onSuccess, () => {});
-      if (run !== scanRun) { try { await q.stop(); } catch (e) {} return; }
-      try { await q.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
-    }
-
-    function cameraError(err) {
-      const t = String((err && (err.name + ' ' + err.message)) || err);
-      if (/NotAllowed|Permission/i.test(t)) return 'ڕێگە بە کامێرا نەدراوە. لە ڕێکخستنی وێبگەڕ Camera بکە بە Allow';
-      if (/NotReadable|Could not start/i.test(t)) return 'کامێرا لەلایەن بەرنامەیەکی ترەوە گیراوە';
-      return 'کامێرا نەکرایەوە. دوگمەی «وێنە بگرە» بەکاربهێنە';
-    }
-
-    window.openScanner = (mode) => {
+    window.openScanner = async (mode) => {
       state.scannerMode = mode;
-      const run = ++scanRun;
-      document.getElementById('scanner-modal').classList.remove('hidden');
-      scanQueue = scanQueue.then(async () => {
-        if (run !== scanRun) return;
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('hidden');
+      try {
+        if (typeof Html5Qrcode === 'undefined') {
+          throw new Error('کتێبخانەی سکێنەر بار نەکراوە (ئینتەرنێت بپشکنە)');
+        }
+        if (state.html5QrCode) {
+          try { if (state.html5QrCode.isScanning) await state.html5QrCode.stop(); } catch (e) {}
+          try { await state.html5QrCode.clear(); } catch (e) {}
+          state.html5QrCode = null;
+        }
+        const qrReader = document.getElementById('qr-reader');
+        if (qrReader) qrReader.innerHTML = '';
+
+        state.html5QrCode = new Html5Qrcode("qr-reader");
+        const config = { fps: 10, qrbox: { width: 250, height: 150 } };
+        const onSuccess = (txt) => { onBarcodeScanned(txt); closeScanner(); };
+
+        // یەکەم جار بە facingMode دەیخەینە کار تا خۆکارانە کامێرا سەرەکییەکەی پشتەوە هەڵبژێرێت (نەک لێنزە ڕەشەکانی Samsung)
         try {
-          if (typeof Html5Qrcode === 'undefined') return showToast('سکێنەر بار نەبووە، ئینتەرنێت بپشکنە', 'error');
-          // داواکردنی ڕێگەپێدان و ناوی کامێراکان
-          scanCams = backCameras(await Html5Qrcode.getCameras());
-          const saved = localStorage.getItem(CAM_KEY);
-          const pick = scanCams.find(c => c.id === saved) || scanCams[0];
-          try { await startCamera(run, pick && pick.id); }
-          catch (e) { await startCamera(run); }
-        } catch (err) { if (run === scanRun) showToast(cameraError(err), 'error'); }
-      });
+          await state.html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
+        } catch (err1) {
+          const cams = await Html5Qrcode.getCameras();
+          if (!cams || cams.length === 0) {
+            throw new Error('هیچ کامێرایەک لەسەر ئەم ئامێرە نەدۆزرایەوە');
+          }
+          await state.html5QrCode.start(cams[0].id, config, onSuccess, () => {});
+        }
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'ڕێگە بە کامێرا نەدراوە';
+        showToast('کامێرا نەکرایەوە: ' + msg, 'error');
+        modal.classList.add('hidden');
+      }
     };
-
-    // ئەگەر شاشەکە ڕەش بوو: کامێرای دواتر، و لەبیرت دەمێنێت
-    window.switchScannerCamera = () => {
-      if (scanCams.length < 2) return showToast('کامێرایەکی تری پشتەوە نییە', 'info');
-      const run = ++scanRun;
-      scanQueue = scanQueue.then(async () => {
-        const i = scanCams.findIndex(c => c.id === localStorage.getItem(CAM_KEY));
-        const next = scanCams[(Math.max(i, 0) + 1) % scanCams.length];
-        localStorage.setItem(CAM_KEY, next.id);
-        try { await startCamera(run, next.id); showToast(`کامێرا ${scanCams.indexOf(next) + 1} لە ${scanCams.length}`, 'info'); }
-        catch (err) { showToast(cameraError(err), 'error'); }
-      });
-    };
-
-    // بە کامێرای مۆبایل خۆی وێنە بگرە و بارکۆدەکە بخوێنەوە
-    window.scanFromPhoto = (input) => {
-      const file = input.files[0]; input.value = ''; if (!file) return;
-      scanRun++;
-      scanQueue = scanQueue.then(async () => {
-        try {
-          await stopScanner();
-          const txt = await newScanner().scanFile(file, false);
-          await closeScanner();
-          onBarcodeScanned(txt);
-        } catch (e) { showToast('بارکۆد لە وێنەکەدا نەخوێنرایەوە، نزیکتر و ڕوونتر بیگرە', 'error'); }
-      });
-    };
-
-    window.closeScanner = () => {
-      scanRun++;
+    window.closeScanner = async () => {
+      if (state.html5QrCode) {
+        try { if (state.html5QrCode.isScanning) await state.html5QrCode.stop(); } catch (e) {}
+        try { await state.html5QrCode.clear(); } catch (e) {}
+        state.html5QrCode = null;
+      }
       document.getElementById('scanner-modal').classList.add('hidden');
-      return (scanQueue = scanQueue.then(stopScanner));
     };
     function onBarcodeScanned(code) {
       const clean = String(code).trim();
@@ -3163,19 +3018,30 @@
     const THREE_MONTHS_MS = 90 * 24 * 60 * 60 * 1000;
     let pendingEntityPhoto = null;
 
+    window.activateProCode = (e) => {
+      e.preventDefault();
+      const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
+      if (code === 'PRO2026' || code === 'FROSHGA2026') {
+        state.isPro = true;
+        saveCurrentShopData();
+        applyProUI();
+        renderAll();
+        showToast('پیرۆزە! پاکێجی PRO بە سەرکەوتوویی چالاک کرا');
+      } else {
+        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
+      }
+    };
+
     function applyProUI() {
-      const pro = !!(window.v6IsProActive && window.v6IsProActive());
-      const until = document.getElementById('pro-until-text');
-      if (until) until.textContent = pro ? `PRO چالاکە تا: ${new Date(state.currentShop.proUntil).toLocaleDateString('en-CA')}` : '';
       const pill = document.getElementById('pro-status-pill');
       if (pill) {
-        pill.textContent = pro ? 'چالاککراوە (PRO) ✓' : 'خۆڕایی (Free)';
-        pill.className = pro
+        pill.textContent = state.isPro ? 'چالاککراوە (PRO) ✓' : 'خۆڕایی (Free)';
+        pill.className = state.isPro
           ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300'
           : 'px-3 py-1 rounded-full text-xs font-black bg-white text-amber-800 border border-amber-300';
       }
       document.querySelectorAll('.pro-usd-el').forEach(el => {
-        el.style.display = pro ? '' : 'none';
+        el.style.display = state.isPro ? '' : 'none';
       });
     }
 
@@ -3196,7 +3062,7 @@
       const file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
-      if (!window.v6IsProActive()) {
+      if (!state.isPro) {
         showToast('بارکردنی وێنە بۆ پاکێجی PROـیە (لە ڕێکخستن چالاکی بکە)', 'error');
         return;
       }
@@ -3258,7 +3124,7 @@
       });
       if (changed) saveCurrentShopData();
     }
-    setInterval(() => checkDebtReminders(), 30000);
+    setInterval(checkDebtReminders, 30000);
 
     function renderDebtExpenses() {
       const el = document.getElementById('debt-expenses-list');
@@ -3335,10 +3201,35 @@
   <!-- ================================================= -->
   <script>
     (function() {
+      const SECRET_SALT = "POS-SHAXOLAN-2026-KU-PRO-V5";
       const FREE_MAX_BOXES = 8;
       const FREE_MAX_ITEMS_PER_BOX = 5;
+      const PLAN_MONTHS = { "1M": 1, "3M": 3, "6M": 6, "12M": 12 };
+      const PLAN_PRICES = {
+        "1M": "٥,٠٠٠ د.ع",
+        "3M": "١٢,٥٠٠ د.ع (داشکانی ١٦.٧٪)",
+        "6M": "٢٢,٥٠٠ د.ع (داشکانی ٢٥٪)",
+        "12M": "٤٠,٠٠٠ د.ع (داشکانی ٣٣.٣٪)"
+      };
+
+      window.v6ComputeUnlockCode = function(prefix, reqNum) {
+        const str = `${SECRET_SALT}::${prefix.toUpperCase()}::${reqNum}`;
+        let h1 = 0xdeadbeef ^ str.length;
+        let h2 = 0x41c6ce57 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        const combined = (4294967296 * (2097151 & h2) + (h1 >>> 0)) % 900000 + 100000;
+        return String(Math.abs(Math.floor(combined)));
+      };
+
       window.v6IsProActive = function() {
-        return Number(state.currentShop && state.currentShop.proUntil) > Date.now();
+        if (state.proExpiry && new Date(state.proExpiry).getTime() > Date.now()) return true;
+        return Boolean(state.isPro);
       };
 
       // Quick PIN auto-unlock (no submit button needed when matching)
@@ -3347,10 +3238,7 @@
         if (!inp) return;
         const val = inp.value.trim();
         const target = String(state.ownerPin || '0000');
-        if (val.length !== target.length || pinLocked()) return;
-        if (val !== target) return pinFail();
-        {
-          localStorage.removeItem(pinGuardKey());
+        if (val.length === target.length && val === target) {
           state.ownerUnlocked = true;
           closeModal('pin-modal');
           updateOwnerLockUI();
@@ -3457,6 +3345,50 @@
         }
       };
 
+      // Update activateProCode to support offline request codes (1M/3M/6M/12M) + fallback legacy codes
+      window.activateProCode = function(e) {
+        e.preventDefault();
+        const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
+        if (code === 'PRO2026' || code === 'FROSHGA2026') {
+          const exp = new Date(); exp.setMonth(exp.getMonth() + 12);
+          state.isPro = true; state.proExpiry = exp.toISOString();
+          saveCurrentShopData(); applyProUI(); renderAll();
+          showToast('پیرۆزە! پاکێجی PRO بە سەرکەوتوویی چالاک کرا');
+          return;
+        }
+        // Offline format: 1M-XXXX:123456 or just verify via prompt/modal if needed
+        const m = code.match(/^(1M|3M|6M|12M)-(\d{4,6}):(\d{6})$/);
+        if (m) {
+          const expected = window.v6ComputeUnlockCode(m[1], m[2]);
+          if (m[3] === expected) {
+            const months = PLAN_MONTHS[m[1]] || 1;
+            const base = (state.proExpiry && new Date(state.proExpiry) > new Date()) ? new Date(state.proExpiry) : new Date();
+            base.setMonth(base.getMonth() + months);
+            state.isPro = true; state.proExpiry = base.toISOString();
+            saveCurrentShopData(); applyProUI(); renderAll();
+            showToast(`پیرۆزە! پلانی PRO بۆ ${months} مانگ چالاک کرا`);
+            return;
+          }
+        }
+        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
+      };
+
+      // Add Offline PIN Reset helper (RST-PIN-XXXX / RST-APP-XXXX)
+      window.openOfflinePinReset = function(type) {
+        const prefix = type === 'app' ? 'RST-APP' : 'RST-PIN';
+        const reqNum = String(Math.floor(1000 + Math.random() * 9000));
+        const unlock = prompt(`کۆدی داواکارییەکەت بۆ پشتگیری بنێرە:\n${prefix}-${reqNum}\n\nدواتر کۆدی کردنەوەکە (٦ ژمارە) لێرە بنووسە:`);
+        if (!unlock) return;
+        if (unlock.trim() !== window.v6ComputeUnlockCode(prefix, reqNum)) {
+          return showToast('کۆدی کردنەوەکە هەڵەیە!', 'error');
+        }
+        const newPin = prompt('ڕەمزی نوێ بنووسە (لانیکەم ٤ ژمارە):');
+        if (!newPin || newPin.trim().length < 4) return showToast('ڕەمزەکە دەبێت لانیکەم ٤ ژمارە بێت', 'error');
+        state.ownerPin = newPin.trim();
+        saveCurrentShopData();
+        showToast('ڕەمزی نوێ بە سەرکەوتوویی دانرا ✓');
+      };
+
       // Add single Web Share button helper
       window.v6ShareText = async function(title, text) {
         if (navigator.share) {
@@ -3558,6 +3490,61 @@
         if (typeof saveCurrentShopData === 'function') saveCurrentShopData();
         window.playBeep('ok');
         showToast(`فۆنتی بەرنامە گۆڕدرا بۆ ${fontName}`);
+      };
+
+      // ٣. داواکردنی تێستی ٥ ڕۆژەی PRO لە ڕێگەی ئەدمین کەیجن (تەنها یەک جار بۆ هەر دوکانێک)
+      window.requestFiveDayTrial = function() {
+        if (state.usedTrial) {
+          window.playBeep('err');
+          return showToast('ئەم دوکانە پێشتر تێستی ٥ ڕۆژەی بەکارهێناوە!', 'error');
+        }
+        const reqNum = String(Math.floor(1000 + Math.random() * 9000));
+        const reqCode = `5D-${reqNum}`;
+        const disp = document.getElementById('trial-req-display');
+        if (disp) disp.textContent = reqCode;
+        navigator.clipboard?.writeText(reqCode).catch(() => {});
+        window.playBeep('ok');
+        showToast(`کۆدی داواکاری (${reqCode}) دروستکرا و کۆپی کرا. بۆ ئەدمین بینێرە!`, 'info');
+      };
+
+      // ٤. نوێکردنەوەی activateProCode بۆ وەرگرتنی 5D-XXXX:XXXXXX لەگەڵ پلانەکانی تر
+      const PLAN_MONTHS = { "1M": 1, "3M": 3, "6M": 6, "12M": 12 };
+      window.activateProCode = function(e) {
+        e.preventDefault();
+        const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
+        if (code === 'PRO2026' || code === 'FROSHGA2026') {
+          const exp = new Date(); exp.setMonth(exp.getMonth() + 12);
+          state.isPro = true; state.proExpiry = exp.toISOString();
+          saveCurrentShopData(); applyProUI(); renderAll();
+          window.playBeep('ok');
+          return showToast('پیرۆزە! پاکێجی PRO چالاک کرا');
+        }
+        const m = code.match(/^(5D|1M|3M|6M|12M)-(\d{4,6}):(\d{6})$/);
+        if (m) {
+          const expected = window.v6ComputeUnlockCode(m[1], m[2]);
+          if (m[3] === expected) {
+            if (m[1] === '5D') {
+              if (state.usedTrial) {
+                window.playBeep('err');
+                return showToast('تێستی ٥ ڕۆژە پێشتر بەکارهێنراوە!', 'error');
+              }
+              const exp = new Date(); exp.setDate(exp.getDate() + 5);
+              state.isPro = true; state.proExpiry = exp.toISOString(); state.usedTrial = true;
+              saveCurrentShopData(); applyProUI(); renderAll();
+              window.playBeep('ok');
+              return showToast('پیرۆزە! تێستی ٥ ڕۆژەی PRO چالاک کرا');
+            }
+            const months = PLAN_MONTHS[m[1]] || 1;
+            const base = (state.proExpiry && new Date(state.proExpiry) > new Date()) ? new Date(state.proExpiry) : new Date();
+            base.setMonth(base.getMonth() + months);
+            state.isPro = true; state.proExpiry = base.toISOString();
+            saveCurrentShopData(); applyProUI(); renderAll();
+            window.playBeep('ok');
+            return showToast(`پیرۆزە! پلانی PRO بۆ ${months} مانگ چالاک کرا`);
+          }
+        }
+        window.playBeep('err');
+        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
       };
 
       // ٥. نۆتیفیکەیشنی قەرز تەنها بۆ PRO
