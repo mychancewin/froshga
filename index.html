@@ -2752,13 +2752,16 @@
         const config = { fps: 10, qrbox: { width: 250, height: 150 } };
         const onSuccess = (txt) => { onBarcodeScanned(txt); closeScanner(); };
 
-        // یەکەم جار لیستی کامێراکان وەردەگرین بۆ ئەوەی هیچ کات هەڵەی Requested device not found نەدات
-        const cams = await Html5Qrcode.getCameras();
-        if (!cams || cams.length === 0) {
-          throw new Error('هیچ کامێرایەک لەسەر ئەم ئامێرە نەدۆزرایەوە');
+       // یەکەم جار بە facingMode دەیخەینە کار تا خۆکارانە کامێرا سەرەکییەکەی پشتەوە هەڵبژێرێت (نەک لێنزە ڕەشەکانی Samsung)
+        try {
+          await state.html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
+        } catch (err1) {
+          const cams = await Html5Qrcode.getCameras();
+          if (!cams || cams.length === 0) {
+            throw new Error('هیچ کامێرایەک لەسەر ئەم ئامێرە نەدۆزرایەوە');
+          }
+          await state.html5QrCode.start(cams[0].id, config, onSuccess, () => {});
         }
-        const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
-        await state.html5QrCode.start(backCam.id, config, onSuccess, () => {});
       } catch (err) {
         const msg = (err && err.message) ? err.message : 'ڕێگە بە کامێرا نەدراوە';
         showToast('کامێرا نەکرایەوە: ' + msg, 'error');
