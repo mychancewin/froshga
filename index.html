@@ -1128,6 +1128,12 @@
       <div class="p-4 space-y-3">
         <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-100"></div>
         <p class="text-xs text-center text-slate-500">کامێرای مۆبایلەکەت ڕابگرە بەرامبەر بارکۆدی کاڵاکە</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="switchScannerCamera()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold"><i class="fa-solid fa-camera-rotate"></i> گۆڕینی کامێرا</button>
+          <label class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold text-center cursor-pointer"><i class="fa-solid fa-camera"></i> وێنە بگرە
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFromPhoto(this)">
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -2732,49 +2738,106 @@
     // =========================================
     // BARCODE SCANNER & PRINT
     // =========================================
-    window.openScanner = async (mode) => {
+    const CAM_KEY = 'pos_scanner_camera';
+    let scanCams = [], scanRun = 0, scanQueue = Promise.resolve();
+
+    // کامێراکانی پشتەوە، سەرەکییەکە یەکەم (لە ئەندرۆید ژمارەی بچووکترە)
+    function backCameras(cams) {
+      const back = cams.filter(c => /back|rear|environment/i.test(c.label));
+      const rank = c => /ultra|wide|tele|macro|depth/i.test(c.label) ? 1000 : Number((c.label.match(/camera2? (\d+)/i) || [])[1] ?? 500);
+      return back.sort((a, b) => rank(a) - rank(b));
+    }
+
+    async function stopScanner() {
+      const q = state.html5QrCode; state.html5QrCode = null;
+      if (!q) return;
+      try { if (q.isScanning) await q.stop(); } catch (e) {}
+      try { q.clear(); } catch (e) {}
+    }
+
+    function newScanner() {
+      document.getElementById('qr-reader').innerHTML = '';
+      return new Html5Qrcode('qr-reader', { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+    }
+
+    async function startCamera(run, camId) {
+      await stopScanner();
+      if (run !== scanRun) return;
+      const q = state.html5QrCode = newScanner();
+      let done = false;
+      const onSuccess = async (txt) => {
+        if (done || run !== scanRun) return; // تەنها یەک جار زیاد بکرێت
+        done = true;
+        await closeScanner();
+        onBarcodeScanned(txt);
+      };
+      const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      if (camId) video.deviceId = { exact: camId }; else video.facingMode = 'environment';
+      const config = {
+        fps: 10, videoConstraints: video,
+        qrbox: (w, h) => ({ width: Math.max(50, Math.floor(w * 0.85)), height: Math.max(50, Math.floor(h * 0.5)) })
+      };
+      await q.start(camId || { facingMode: 'environment' }, config, onSuccess, () => {});
+      if (run !== scanRun) { try { await q.stop(); } catch (e) {} return; }
+      try { await q.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+    }
+
+    function cameraError(err) {
+      const t = String((err && (err.name + ' ' + err.message)) || err);
+      if (/NotAllowed|Permission/i.test(t)) return 'ڕێگە بە کامێرا نەدراوە. لە ڕێکخستنی وێبگەڕ Camera بکە بە Allow';
+      if (/NotReadable|Could not start/i.test(t)) return 'کامێرا لەلایەن بەرنامەیەکی ترەوە گیراوە';
+      return 'کامێرا نەکرایەوە. دوگمەی «وێنە بگرە» بەکاربهێنە';
+    }
+
+    window.openScanner = (mode) => {
       state.scannerMode = mode;
-      const modal = document.getElementById('scanner-modal');
-      modal.classList.remove('hidden');
-      try {
-        if (typeof Html5Qrcode === 'undefined') {
-          throw new Error('کتێبخانەی سکێنەر بار نەکراوە (ئینتەرنێت بپشکنە)');
-        }
-        if (state.html5QrCode) {
-          try { if (state.html5QrCode.isScanning) await state.html5QrCode.stop(); } catch (e) {}
-          try { await state.html5QrCode.clear(); } catch (e) {}
-          state.html5QrCode = null;
-        }
-        const qrReader = document.getElementById('qr-reader');
-        if (qrReader) qrReader.innerHTML = '';
-
-        state.html5QrCode = new Html5Qrcode("qr-reader");
-        const config = { fps: 10, qrbox: { width: 250, height: 150 } };
-        const onSuccess = (txt) => { onBarcodeScanned(txt); closeScanner(); };
-
-       // یەکەم جار بە facingMode دەیخەینە کار تا خۆکارانە کامێرا سەرەکییەکەی پشتەوە هەڵبژێرێت (نەک لێنزە ڕەشەکانی Samsung)
+      const run = ++scanRun;
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      scanQueue = scanQueue.then(async () => {
+        if (run !== scanRun) return;
         try {
-          await state.html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
-        } catch (err1) {
-          const cams = await Html5Qrcode.getCameras();
-          if (!cams || cams.length === 0) {
-            throw new Error('هیچ کامێرایەک لەسەر ئەم ئامێرە نەدۆزرایەوە');
-          }
-          await state.html5QrCode.start(cams[0].id, config, onSuccess, () => {});
-        }
-      } catch (err) {
-        const msg = (err && err.message) ? err.message : 'ڕێگە بە کامێرا نەدراوە';
-        showToast('کامێرا نەکرایەوە: ' + msg, 'error');
-        modal.classList.add('hidden');
-      }
+          if (typeof Html5Qrcode === 'undefined') return showToast('سکێنەر بار نەبووە، ئینتەرنێت بپشکنە', 'error');
+          // داواکردنی ڕێگەپێدان و ناوی کامێراکان
+          scanCams = backCameras(await Html5Qrcode.getCameras());
+          const saved = localStorage.getItem(CAM_KEY);
+          const pick = scanCams.find(c => c.id === saved) || scanCams[0];
+          try { await startCamera(run, pick && pick.id); }
+          catch (e) { await startCamera(run); }
+        } catch (err) { if (run === scanRun) showToast(cameraError(err), 'error'); }
+      });
     };
-    window.closeScanner = async () => {
-      if (state.html5QrCode) {
-        try { if (state.html5QrCode.isScanning) await state.html5QrCode.stop(); } catch (e) {}
-        try { await state.html5QrCode.clear(); } catch (e) {}
-        state.html5QrCode = null;
-      }
+
+    // ئەگەر شاشەکە ڕەش بوو: کامێرای دواتر، و لەبیرت دەمێنێت
+    window.switchScannerCamera = () => {
+      if (scanCams.length < 2) return showToast('کامێرایەکی تری پشتەوە نییە', 'info');
+      const run = ++scanRun;
+      scanQueue = scanQueue.then(async () => {
+        const i = scanCams.findIndex(c => c.id === localStorage.getItem(CAM_KEY));
+        const next = scanCams[(Math.max(i, 0) + 1) % scanCams.length];
+        localStorage.setItem(CAM_KEY, next.id);
+        try { await startCamera(run, next.id); showToast(`کامێرا ${scanCams.indexOf(next) + 1} لە ${scanCams.length}`, 'info'); }
+        catch (err) { showToast(cameraError(err), 'error'); }
+      });
+    };
+
+    // بە کامێرای مۆبایل خۆی وێنە بگرە و بارکۆدەکە بخوێنەوە
+    window.scanFromPhoto = (input) => {
+      const file = input.files[0]; input.value = ''; if (!file) return;
+      scanRun++;
+      scanQueue = scanQueue.then(async () => {
+        try {
+          await stopScanner();
+          const txt = await newScanner().scanFile(file, false);
+          await closeScanner();
+          onBarcodeScanned(txt);
+        } catch (e) { showToast('بارکۆد لە وێنەکەدا نەخوێنرایەوە، نزیکتر و ڕوونتر بیگرە', 'error'); }
+      });
+    };
+
+    window.closeScanner = () => {
+      scanRun++;
       document.getElementById('scanner-modal').classList.add('hidden');
+      return (scanQueue = scanQueue.then(stopScanner));
     };
     function onBarcodeScanned(code) {
       const clean = String(code).trim();
