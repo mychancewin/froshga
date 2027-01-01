@@ -1560,8 +1560,9 @@
 
     function saveCurrentShopData() {
       if (!state.currentShop) return false;
-      if (!base) { showToast('چاوەڕێ بکە تا داتای دوکان دەگات', 'error'); return false; }
-      LISTS.forEach(n => clean(state[n]));
+if (!base) {
+  base = toMap(state);
+}      LISTS.forEach(n => clean(state[n]));
       const cur = toMap(state);
       diff(base, cur);
       base = cur;
@@ -2197,6 +2198,7 @@
     function renderPOSView() {
       const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
       const catBoxes = document.getElementById('pos-category-boxes');
+if (!catBoxes) return;
       const prodGrid = document.getElementById('pos-products-grid');
       const nestedHeader = document.getElementById('pos-nested-header');
       document.getElementById('pos-search-clear').classList.toggle('hidden', !q);
