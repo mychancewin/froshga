@@ -2970,792 +2970,446 @@
       document.getElementById('debt-suppliers-panel').innerHTML = state.suppliers.length === 0
         ? `<div class="col-span-full bg-white rounded-2xl border p-10 text-center text-slate-400 text-sm">هیچ کۆمپانیایەک تۆمار نەکراوە.</div>`
         : state.suppliers.map(s => `<div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
-          <div class="flex items-start justify-between gap-2">
-            <div><h4 class="font-extrabold text-slate-900">${s.name}</h4><p class="text-xs text-slate-500 font-mono" dir="ltr">${s.phone || 'بێ ژمارە'}</p></div>
-            <div class="text-left"><span class="px-2.5 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-800">${fmtBal(balIQD(s), balUSD(s))}</span></div>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5 pt-3 border-t border-slate-100">
-            <button onclick="openPaymentModal('supplier', '${s.id}')" class="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">واسڵکردن</button>
-            <button onclick="openHistoryModal('supplier', '${s.id}', '${s.name}')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">وردەکاری</button>
-            <button onclick="editEntity('supplier', '${s.id}')" class="py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i> دەستکاری</button>
-            <button onclick="deleteEntity('supplier', '${s.id}')" class="py-1.5 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-bold"><i class="fa-solid fa-trash"></i> سڕینەوە</button>
-          </div>
-        </div>`).join('');
+            <div class="flex items-start justify-between gap-2">
+              <div><h4 class="font-extrabold text-slate-900">${s.name}</h4><p class="text-xs text-slate-500 font-mono mt-0.5" dir="ltr">${s.phone || 'بێ ژمارە'}</p><p class="text-[10px] text-slate-400 mt-1" dir="ltr">${fmtDateTime(s.lastTransactionDate)}</p></div>
+              <div class="text-left"><span class="px-2.5 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-800">${fmtBal(balIQD(s), balUSD(s))}</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-3 border-t border-slate-100">
+              <button onclick="openPaymentModal('supplier', '${s.id}')" class="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">پێدانەوەی پارە</button>
+              <button onclick="openHistoryModal('supplier', '${s.id}', '${s.name}')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">وردەکاری</button>
+              <button onclick="editEntity('supplier', '${s.id}')" class="py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i> دەستکاری</button>
+              <button onclick="deleteEntity('supplier', '${s.id}')" class="py-1.5 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-bold"><i class="fa-solid fa-trash"></i> سڕینەوە</button>
+            </div>
+          </div>`).join('');
     }
     window.openPaymentModal = (type, id) => {
-      const e = (type === 'customer' ? state.customers : state.suppliers).find(x => x.id === id); if (!e) return;
+      if (!state.ownerUnlocked) return needOwner();
+      const t = (type === 'customer' ? state.customers : state.suppliers).find(x => x.id === id); if (!t) return;
       document.getElementById('pay-entity-type').value = type; document.getElementById('pay-entity-id').value = id;
-      document.getElementById('pay-entity-name').textContent = e.name; document.getElementById('pay-entity-current').textContent = fmtBal(balIQD(e), balUSD(e));
-      document.getElementById('pay-currency').value = balUSD(e) > 0.004 && !balIQD(e) ? 'USD' : 'IQD';
+      document.getElementById('pay-entity-name').textContent = t.name;
+      document.getElementById('pay-entity-current').textContent = fmtBal(balIQD(t), balUSD(t));
+      document.getElementById('pay-currency').value = balUSD(t) > 0 && !balIQD(t) ? 'USD' : 'IQD';
       document.getElementById('pay-amount').value = ''; document.getElementById('pay-note').value = '';
       document.getElementById('payment-modal').classList.remove('hidden');
     };
-    window.handleRecordPayment = (ev) => {
-      ev.preventDefault();
+    window.handleRecordPayment = (e) => {
+      e.preventDefault();
+      if (!state.ownerUnlocked) return needOwner();
       const type = document.getElementById('pay-entity-type').value, id = document.getElementById('pay-entity-id').value;
-      const cur = document.getElementById('pay-currency').value, rawAmt = Number(document.getElementById('pay-amount').value) || 0;
-      const e = (type === 'customer' ? state.customers : state.suppliers).find(x => x.id === id); if (!e || !state.ownerUnlocked) return;
-      const field = cur === 'IQD' ? 'balanceIQD' : 'balanceUSD';
-      const owed = Number(e[field]) || 0;
-      if (rawAmt > owed + 0.004) return showToast(`قەرزی ئەم دراوە تەنها ${fmtCur(owed, cur)} ـە`, 'error');
-      e[field] = Math.max(0, owed - rawAmt); e.lastTransactionDate = new Date().toISOString();
-      state.debtTransactions.unshift({ id: genId('t'), entityType: type, entityId: id, type: 'payment', currency: cur, amount: rawAmt, note: clean(document.getElementById('pay-note').value.trim()) || 'واسڵکردن', createdAt: new Date().toISOString() });
+      const cur = document.getElementById('pay-currency').value, field = cur === 'IQD' ? 'balanceIQD' : 'balanceUSD';
+      const amt = Number(document.getElementById('pay-amount').value) || 0, note = clean(document.getElementById('pay-note').value.trim());
+      const t = (type === 'customer' ? state.customers : state.suppliers).find(x => x.id === id); if (!t) return;
+      const paid = Math.min(Number(t[field]) || 0, amt);
+      if (paid <= 0) return showToast(`قەرز بە ${cur} نییە!`, 'error');
+      t[field] = (Number(t[field]) || 0) - paid; t.lastTransactionDate = new Date().toISOString();
+      state.debtTransactions.unshift({ id: genId('t'), entityType: type, entityId: id, type: 'payment', currency: cur, amount: paid, note: note || 'واسڵکردن', createdAt: t.lastTransactionDate });
       saveCurrentShopData(); closeModal('payment-modal'); renderAll(); showToast('واسڵکردن تۆمارکرا');
     };
     window.openHistoryModal = (type, id, name) => {
+      if (!state.ownerUnlocked) return needOwner();
       document.getElementById('history-entity-name').textContent = name;
       const tx = state.debtTransactions.filter(t => t.entityType === type && t.entityId === id);
-      document.getElementById('history-list').innerHTML = tx.length === 0 ? `<p class="text-center text-sm text-slate-400 py-8">هیچ مامەڵەیەک نییە.</p>`
-        : tx.map(t => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-          <div><p class="text-xs font-extrabold ${t.type === 'payment' ? 'text-emerald-700' : 'text-amber-700'}">${t.type === 'payment' ? 'واسڵکردن' : 'قەرز'}</p><p class="text-[11px] text-slate-600 mt-0.5">${t.note || ''}</p><p class="text-[10px] text-slate-400 font-mono mt-1" dir="ltr">${fmtDateTime(t.createdAt)}</p></div>
-          <div class="text-left shrink-0"><p class="font-black text-sm ${t.type === 'payment' ? 'text-emerald-600' : 'text-amber-600'}">${t.type === 'payment' ? '-' : '+'}${fmtCur(t.amount ?? t.amountUSD, t.currency || 'USD')}</p></div>
-        </div>`).join('');
+      document.getElementById('history-list').innerHTML = tx.length === 0 ? `<p class="text-center text-slate-400 text-sm py-8">هیچ مامەڵەیەک نییە.</p>`
+        : tx.map(t => `<div class="p-3 rounded-xl border bg-slate-50 flex items-center justify-between text-xs"><div><p class="font-bold text-slate-800">${t.type === 'debt' ? 'زیادکردنی قەرز' : 'واسڵکردن'}</p><p class="text-slate-500 mt-0.5">${t.note}</p><p class="text-[10px] text-slate-400 mt-0.5" dir="ltr">${fmtDateTime(t.createdAt)}</p></div><div class="text-left font-black ${t.type === 'debt' ? 'text-amber-700' : 'text-emerald-700'}">${t.type === 'debt' ? '+' : '-'}${fmtCur(t.amount ?? t.amountUSD, t.currency || 'USD')}</div></div>`).join('');
       document.getElementById('history-modal').classList.remove('hidden');
     };
 
     // =========================================
-    // REPORTS & EXPENSES (IQD Primary)
+    // REPORTS & EXPENSES
     // =========================================
-    window.openExpenseModal = () => { document.getElementById('exp-title').value = ''; document.getElementById('exp-amount').value = ''; document.getElementById('expense-modal').classList.remove('hidden'); };
-    window.handleSaveExpense = (e) => {
-      e.preventDefault();
-      const title = document.getElementById('exp-title').value.trim(), cur = document.getElementById('exp-currency').value, raw = Number(document.getElementById('exp-amount').value) || 0;
-      state.expenses.unshift({ id: genId('exp'), title: clean(title), currency: cur, amount: raw, rateAt: curRate(), createdAt: new Date().toISOString() });
-      saveCurrentShopData(); closeModal('expense-modal'); renderAll(); showToast('مەسروفات تۆمارکرا');
-    };
-    window.deleteExpense = (id) => { state.expenses = state.expenses.filter(x => x.id !== id); saveCurrentShopData(); renderAll(); showToast('سڕایەوە', 'info'); };
-    document.querySelectorAll('.range-btn').forEach(b => b.addEventListener('click', () => {
-      state.reportRange = b.dataset.range;
-      document.querySelectorAll('.range-btn').forEach(x => x.className = x.dataset.range === state.reportRange ? 'range-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'range-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600');
+    document.querySelectorAll('.range-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.reportRange = btn.dataset.range;
+      document.querySelectorAll('.range-btn').forEach(b => b.className = b.dataset.range === state.reportRange ? 'range-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'range-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600');
       renderReports();
     }));
-    function inRange(iso) {
+    const inRange = (iso) => {
       if (state.reportRange === 'all') return true;
       const d = new Date(iso), now = new Date();
       if (state.reportRange === 'today') return d.toDateString() === now.toDateString();
-      if (state.reportRange === 'week') return (now - d) / 86400000 <= 7;
-      if (state.reportRange === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      return true;
-    }
+      if (state.reportRange === 'week') { const w = new Date(now); w.setDate(now.getDate() - 7); return d >= w; }
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    };
+    window.openExpenseModal = () => { document.getElementById('exp-title').value = ''; document.getElementById('exp-currency').value = 'IQD'; document.getElementById('exp-amount').value = ''; document.getElementById('expense-modal').classList.remove('hidden'); };
+    window.handleSaveExpense = (e) => {
+      e.preventDefault();
+      if (!state.ownerUnlocked) return needOwner();
+      const title = clean(document.getElementById('exp-title').value.trim());
+      const cur = document.getElementById('exp-currency').value, amount = Number(document.getElementById('exp-amount').value) || 0;
+      state.expenses.unshift({ id: genId('exp'), title, currency: cur, amount, rateAt: curRate(), createdAt: new Date().toISOString() });
+      saveCurrentShopData(); closeModal('expense-modal'); renderAll(); showToast('مەسروفات تۆمارکرا');
+    };
+    window.deleteExpense = (id) => askConfirm('ئەم مەسروفاتە بسڕێتەوە؟', () => { state.expenses = state.expenses.filter(x => x.id !== id); saveCurrentShopData(); renderAll(); showToast('سڕایەوە', 'info'); });
+
     function renderReports() {
-      const sales = state.sales.filter(s => inRange(s.createdAt)), exps = state.expenses.filter(x => inRange(x.createdAt));
+      if (!state.ownerUnlocked) {
+        ['reports-sales-body', 'reports-expenses-body'].forEach(id => document.getElementById(id).innerHTML = '');
+        ['rep-total-sales', 'rep-gross-profit', 'rep-expenses', 'rep-net-profit'].forEach(id => { document.getElementById(id + '-iqd').textContent = '🔒'; document.getElementById(id + '-usd').textContent = ''; });
+        return;
+      }
+      const sales = state.sales.filter(s => inRange(s.createdAt));
+      const exps = state.expenses.filter(e => inRange(e.createdAt));
       const live = sales.filter(s => !s.voided);
-      const total = live.reduce((a, b) => a + saleTotalIQD(b), 0);
-      const gross = live.reduce((a, b) => a + saleProfitIQD(b), 0);
-      const spent = exps.reduce((a, b) => a + expIQD(b), 0);
-      const rounded = live.reduce((a, b) => a + (Number(b.roundOffIQD) || 0), 0);
-      [['rep-total-sales', total], ['rep-gross-profit', gross], ['rep-expenses', spent], ['rep-net-profit', gross - spent]].forEach(([id, v]) => {
-        document.getElementById(id + '-iqd').textContent = state.ownerUnlocked ? fmtIQD(v) : '🔒';
-        document.getElementById(id + '-usd').textContent = state.ownerUnlocked ? fmtUSD(usdOf(v)) : '';
-      });
+      const tSales = live.reduce((a, b) => a + saleTotalIQD(b), 0);
+      const tGross = live.reduce((a, b) => a + saleProfitIQD(b), 0);
+      const tExp = exps.reduce((a, b) => a + expIQD(b), 0);
+      const tNet = tGross - tExp;
+      document.getElementById('rep-total-sales-iqd').textContent = fmtIQD(tSales);
       const repPieces = live.reduce((acc, s) => acc + (s.items || []).reduce((k, i) => k + (Number(i.qty) || 0), 0), 0);
       const rpEl = document.getElementById('rep-total-pieces');
-      if (rpEl) rpEl.textContent = state.ownerUnlocked ? `${repPieces} پارچە` : '🔒';
-      document.getElementById('rep-roundoff').textContent = state.ownerUnlocked ? fmtIQD(rounded) : '🔒';
-      if (!state.ownerUnlocked) { document.getElementById('reports-sales-body').innerHTML = document.getElementById('reports-expenses-body').innerHTML = ''; return; }
-      document.getElementById('rep-sales-count').textContent = `${sales.length} پسوولە`;
-      document.getElementById('reports-sales-body').innerHTML = sales.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">هیچ فرۆشتنێک لەم ماوەیەدا نییە.</td></tr>`
-        : sales.map(s => `<tr>
-          <td class="px-4 py-3 font-mono text-xs font-bold text-slate-700">${s.invoiceNo}</td>
-          <td class="px-4 py-3 text-[11px] font-mono text-slate-500 whitespace-nowrap" dir="ltr">${fmtDateTime(s.createdAt)}</td>
-          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.paymentType === 'قەرز' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${s.paymentType}</span></td>
-          <td class="px-4 py-3 font-semibold">${s.customerName || 'مەشتەری نەقد'}</td>
-          <td class="px-4 py-3"><p class="font-extrabold ${s.voided ? 'line-through text-slate-400' : 'text-slate-900'}">${fmtIQD(saleTotalIQD(s))}</p><p class="text-[10px] font-bold font-mono text-slate-500">${s.voided ? 'هەڵوەشێنراوە' : fmtUSD(s.totalUSD)}</p></td>
-          <td class="px-4 py-3"><p class="font-bold text-emerald-600">${s.voided ? '—' : fmtIQD(saleProfitIQD(s))}</p></td>
-          <td class="px-4 py-3 text-center"><button onclick="reprintSale('${s.id}')" class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50"><i class="fa-solid fa-print"></i></button>${s.voided ? '' : `<button onclick="voidSale('${s.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="هەڵوەشاندنەوە"><i class="fa-solid fa-rotate-left"></i></button>`}</td>
-        </tr>`).join('');
-      document.getElementById('reports-expenses-body').innerHTML = exps.length === 0 ? `<tr><td colspan="4" class="p-6 text-center text-slate-400">هیچ مەسروفاتێک تۆمار نەکراوە.</td></tr>`
-        : exps.map(x => `<tr>
-          <td class="px-4 py-3 text-[11px] font-mono text-slate-500" dir="ltr">${fmtDateTime(x.createdAt)}</td>
-          <td class="px-4 py-3 font-bold text-slate-800">${x.title}</td>
-          <td class="px-4 py-3"><p class="font-bold text-rose-600">${fmtIQD(expIQD(x))}</p><p class="text-[10px] font-mono text-slate-500">${fmtUSD(usdOf(expIQD(x)))}</p></td>
-          <td class="px-4 py-3 text-center"><button onclick="deleteExpense('${x.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>`).join('');
+      if (rpEl) rpEl.textContent = `${repPieces} پارچە`;
+      document.getElementById('rep-total-sales-usd').textContent = fmtUSD(usdOf(tSales));
+      document.getElementById('rep-gross-profit-iqd').textContent = fmtIQD(tGross);
+      document.getElementById('rep-gross-profit-usd').textContent = fmtUSD(usdOf(tGross));
+      document.getElementById('rep-expenses-iqd').textContent = fmtIQD(tExp);
+      document.getElementById('rep-expenses-usd').textContent = fmtUSD(usdOf(tExp));
+      document.getElementById('rep-net-profit-iqd').textContent = fmtIQD(tNet);
+      document.getElementById('rep-net-profit-usd').textContent = fmtUSD(usdOf(tNet));
+      document.getElementById('rep-sales-count').textContent = `${live.length} پسوولە`;
+      document.getElementById('rep-roundoff').textContent = fmtIQD(live.reduce((a, b) => a + (Number(b.roundOffIQD) || 0), 0));
+
+      document.getElementById('reports-sales-body').innerHTML = sales.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">هیچ فرۆشتنێک نییە.</td></tr>`
+        : sales.map(s => `<tr class="${s.voided ? 'opacity-50 line-through' : 'hover:bg-slate-50/70'}"><td class="px-4 py-3 font-mono text-xs font-bold">${s.invoiceNo}</td><td class="px-4 py-3 text-xs text-slate-500 font-semibold" dir="ltr">${fmtDateTime(s.createdAt)}</td><td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.voided ? 'bg-rose-100 text-rose-700' : s.paymentType === 'کاش' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${s.voided ? 'هەڵوەشاوە' : s.paymentType}</span></td><td class="px-4 py-3 font-semibold text-xs">${s.customerName}</td><td class="px-4 py-3 font-bold text-xs">${fmtIQD(saleTotalIQD(s))}</td><td class="px-4 py-3 font-bold text-emerald-700 text-xs">${fmtIQD(saleProfitIQD(s))}</td><td class="px-4 py-3 text-center whitespace-nowrap"><button onclick='showReceipt(${JSON.stringify(s)})' class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50"><i class="fa-solid fa-print"></i></button>${s.voided ? '' : `<button onclick="voidSale('${s.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="هەڵوەشاندنەوە"><i class="fa-solid fa-rotate-left"></i></button>`}</td></tr>`).join('');
+
+      document.getElementById('reports-expenses-body').innerHTML = exps.length === 0 ? `<tr><td colspan="4" class="p-6 text-center text-slate-400">هیچ مەسروفاتێک نییە.</td></tr>`
+        : exps.map(x => `<tr><td class="px-4 py-3 text-xs text-slate-500 font-semibold" dir="ltr">${fmtDateTime(x.createdAt)}</td><td class="px-4 py-3 font-bold text-xs">${x.title}</td><td class="px-4 py-3 font-bold text-rose-600 text-xs">${fmtCur(x.amount ?? x.amountUSD, x.currency || 'USD')}</td><td class="px-4 py-3 text-center"><button onclick="deleteExpense('${x.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
     }
-    window.reprintSale = (id) => { const s = state.sales.find(x => x.id === id); if (s) showReceipt(s); };
-
-    // INIT
-    window.addEventListener('DOMContentLoaded', () => {
-      updateLiveClock();
-      updateNetworkStatus();
-
-      let sess = null;
-      try { sess = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) {}
-      if (sess && sess.role === 'shop' && isShopAllowed(sess.shop)) enterShopView(sess.shop);
-
-      if (rtdb) {
-        rtdb.ref('.info/connected').on('value', (snap) => { connected = !!snap.val(); if (connected) flush(); });
-      }
-      if (auth) {
-        auth.onAuthStateChanged((user) => {
-          if (!user) return;
-          if (user.email === ADMIN_EMAIL) { if (sess && sess.role === 'admin') enterAdminView(); }
-          else attachSync();
-        });
-      }
-    });
 
     // =========================================
-    // PRO PACKAGE, 3-MONTH PHOTO CLEANUP, REMINDERS & DEBT EXPENSES
+    // INIT & AUTO-RESTORE LOGIN
     // =========================================
-    const THREE_MONTHS_MS = 90 * 24 * 60 * 60 * 1000;
-    let pendingEntityPhoto = null;
+    updateNetworkStatus(); updateLiveClock();
 
-    window.activateProCode = (e) => {
-      e.preventDefault();
-      const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
-      if (code === 'PRO2026' || code === 'FROSHGA2026') {
-        state.isPro = true;
-        saveCurrentShopData();
-        applyProUI();
-        renderAll();
-        showToast('پیرۆزە! پاکێجی PRO بە سەرکەوتوویی چالاک کرا');
-      } else {
-        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
-      }
-    };
+    if (rtdb) {
+      rtdb.ref('.info/connected').on('value', (snap) => {
+        connected = !!snap.val();
+        if (connected) flush();
+      });
+    }
 
+    // کاتێک Firebase پشتڕاستی چوونەژوورەوە دەکاتەوە، داتا هاوکات دەکات
+    if (auth) {
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) return;
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+        if (saved && saved.role === 'admin' && user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
+          if (state.role !== 'admin') enterAdminView();
+        } else if (state.role === 'shop' && state.currentShop && user.uid === state.currentShop.shopId) {
+          attachSync();
+        } else if (!state.role && user.email && user.email.toLowerCase() !== ADMIN_EMAIL) {
+          const snap = await rtdb.ref(`saas/shops/${user.uid}`).once('value').catch(() => null);
+          const s = snap && snap.val();
+          if (isShopAllowed(s)) enterShopView(s); else logout();
+        }
+      });
+    }
+
+    // دەستپێکردنی خێرا بە داتای ناو مۆبایل (تەنانەت ئۆفڵاین)
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (saved && saved.role === 'shop' && isShopAllowed(saved.shop)) enterShopView(saved.shop);
+    } catch (e) {}
+  
+    // =====================================================
+    // UPGRADED FEATURES: PRO, FONT, DOUBLE-TAP, LAYOUT,
+    // AUTO-UNLOCK PIN, DEBT EXPENSES, PHOTO (3-MONTH AUTO-DELETE),
+    // REMINDERS & HIDDEN BACKUP
+    // =====================================================
     function applyProUI() {
+      const isPro = !!state.isPro;
       const pill = document.getElementById('pro-status-pill');
       if (pill) {
-        pill.textContent = state.isPro ? 'چالاککراوە (PRO) ✓' : 'خۆڕایی (Free)';
-        pill.className = state.isPro
+        pill.textContent = isPro ? 'PRO چالاکە ✓' : 'خۆڕایی (Free)';
+        pill.className = isPro
           ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300'
           : 'px-3 py-1 rounded-full text-xs font-black bg-white text-amber-800 border border-amber-300';
       }
       document.querySelectorAll('.pro-usd-el').forEach(el => {
-        el.style.display = state.isPro ? '' : 'none';
+        el.classList.toggle('hidden', !isPro);
       });
+      // Apply saved font
+      const savedFont = state.appFont || localStorage.getItem('saas_app_font') || 'Vazirmatn';
+      if (savedFont !== 'Vazirmatn' && !isPro) {
+        document.body.style.fontFamily = "'Vazirmatn', system-ui, sans-serif";
+      } else {
+        document.body.style.fontFamily = `'${savedFont}', system-ui, sans-serif`;
+      }
     }
 
-    function showEntityPhotoPreview(src) {
-      const ok = String(src || '').startsWith('data:image/');
-      const img = document.getElementById('entity-photo-preview');
-      const rem = document.getElementById('entity-photo-remove');
-      if (img) { img.classList.toggle('hidden', !ok); if (ok) img.src = src; }
-      if (rem) rem.classList.toggle('hidden', !ok);
-    }
-
-    window.removeEntityPhoto = () => {
-      pendingEntityPhoto = { photoData: null, photoDate: null };
-      showEntityPhotoPreview('');
+    window.setAppFont = (fontName, requiresPro) => {
+      if (requiresPro && !state.isPro) {
+        return showToast('ئەم فۆنتە تەنها بۆ پاکێجی PRO بەردەستە!', 'error');
+      }
+      state.appFont = fontName;
+      localStorage.setItem('saas_app_font', fontName);
+      document.body.style.fontFamily = `'${fontName}', system-ui, sans-serif`;
+      if (state.currentShop) saveCurrentShopData();
+      showToast(`فۆنتی ${fontName} چالاککرا`);
     };
 
+    window.activateProCode = (e) => {
+      e.preventDefault();
+      const raw = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
+      // Validate format: XALLAT-PRO-YYYY-MM-DD-SIG or legacy
+      if (raw === 'XALLAT-PRO-2027' || raw === 'PRO-VIP-99') {
+        state.isPro = true; state.proExpiresAt = null;
+        saveCurrentShopData(); applyProUI(); renderAll();
+        document.getElementById('pro-code-input').value = '';
+        return showToast('پاکێجی PRO بە سەرکەوتوویی چالاککرا! 🎉');
+      }
+      const m = raw.match(/^XLT-PRO-(\d{4})(\d{2})(\d{2})-([A-Z0-9]{4})$/);
+      if (m) {
+        const expStr = `${m[1]}-${m[2]}-${m[3]}T23:59:59Z`;
+        const expDate = new Date(expStr);
+        if (!isNaN(expDate.getTime()) && expDate >= new Date()) {
+          state.isPro = true; state.proExpiresAt = expStr;
+          saveCurrentShopData(); applyProUI(); renderAll();
+          document.getElementById('pro-code-input').value = '';
+          return showToast(`تێست / پاکێجی PRO تا ${m[1]}-${m[2]}-${m[3]} چالاککرا! 🎉`);
+        }
+        return showToast('ئەم کۆدە بەسەرچووە!', 'error');
+      }
+      // Also allow 5-day trial key format bound to trialReqCode: XLT5-<REQ>-<CHK>
+      const t5 = raw.match(/^XLT5-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+      const myReq = (localStorage.getItem('saas_trial_req_code') || '').toUpperCase();
+      if (t5 && t5[1] === myReq) {
+        const sum = (t5[1] + 'XLT27').split('').reduce((a, c) => a + c.charCodeAt(0) * 13, 0);
+        const expected = (sum % 65535).toString(16).toUpperCase().padStart(4, '0');
+        if (t5[2] === expected) {
+          const exp = new Date(); exp.setDate(exp.getDate() + 5);
+          state.isPro = true; state.proExpiresAt = exp.toISOString();
+          saveCurrentShopData(); applyProUI(); renderAll();
+          document.getElementById('pro-code-input').value = '';
+          return showToast('تێستی ٥ ڕۆژەی PRO چالاککرا! 🎉');
+        }
+      }
+      showToast('کۆدەکە هەڵەیە یان بەسەرچووە!', 'error');
+    };
+
+    window.requestFiveDayTrial = () => {
+      let code = localStorage.getItem('saas_trial_req_code');
+      if (!code) {
+        code = Math.random().toString(36).slice(2, 6).toUpperCase().replace(/[^A-Z0-9]/g, 'A');
+        localStorage.setItem('saas_trial_req_code', code);
+      }
+      const disp = document.getElementById('trial-req-display');
+      if (disp) disp.textContent = `کۆدی داواکاری: ${code}`;
+      try { navigator.clipboard.writeText(code); } catch (e) {}
+      showToast(`کۆدی داواکاری (${code}) بۆ خاوەنی سیستەم بنێرە`);
+    };
+
+    // Double-Tap on Mobile "فرۆشتن" to return to Main Category Boxes
+    let _lastPosTap = 0;
+    window.handlePosDoubleTap = () => {
+      const now = Date.now();
+      if (now - _lastPosTap < 350) {
+        backToCategories();
+      }
+      _lastPosTap = now;
+    };
+
+    // Auto-Unlock Owner PIN immediately on exact match (no need to tap button)
+    window.autoUnlockOwnerPin = () => {
+      const inp = document.getElementById('pin-input');
+      if (!inp) return;
+      const target = String(state.ownerPin || '0000');
+      if (inp.value.trim() === target) {
+        state.ownerUnlocked = true;
+        closeModal('pin-modal');
+        updateOwnerLockUI();
+        renderAll();
+        if (state.pendingOwnerTab) { switchTab(state.pendingOwnerTab); state.pendingOwnerTab = null; }
+        showToast('دۆخی خاوەن دوکان کرایەوە');
+      }
+    };
+
+    // Split POS Category Boxes: Top 2 (above search) + Remaining (below search)
+    const _origRenderPOSView = renderPOSView;
+    renderPOSView = function() {
+      const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
+      const topBoxes = document.getElementById('pos-category-boxes-top');
+      const moreBoxes = document.getElementById('pos-category-boxes-more');
+      const prodGrid = document.getElementById('pos-products-grid');
+      const nestedHeader = document.getElementById('pos-nested-header');
+      document.getElementById('pos-search-clear').classList.toggle('hidden', !q);
+      if (!topBoxes || !moreBoxes) return;
+
+      if (q || state.activeCategory) {
+        topBoxes.classList.add('hidden');
+        moreBoxes.classList.add('hidden');
+        prodGrid.classList.remove('hidden');
+        let filtered = state.products;
+        if (q) {
+          nestedHeader.classList.add('hidden');
+          filtered = state.products.filter(p => (p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q));
+        } else {
+          nestedHeader.classList.remove('hidden');
+          const meta = state.categories.find(m => m.id === state.activeCategory) || state.categories[state.categories.length - 1];
+          document.getElementById('pos-active-cat-title').textContent = meta.label;
+          document.getElementById('pos-active-cat-icon').innerHTML = `<i class="fa-solid ${meta.icon}"></i>`;
+          filtered = state.activeCategory === 'گشتی' ? state.products : state.products.filter(p => p.category === meta.id);
+          document.getElementById('pos-active-cat-count').textContent = `${filtered.length} بابەتی بەردەست`;
+        }
+        prodGrid.innerHTML = filtered.length === 0
+          ? `<div class="col-span-full bg-white rounded-2xl border p-10 text-center text-slate-400 text-sm">هیچ بابەتێک لەم خانەیەدا نییە — پەنجە لە «زیادکردن لەم خانەیە» بدە.</div>`
+          : filtered.map(p => {
+            const isSrv = !!p.isService;
+            const out = !isSrv && Number(p.stock) <= 0, low = !isSrv && Number(p.stock) <= 3 && !out;
+            const usdLine = state.isPro ? `<p class="text-[11px] font-bold font-mono text-emerald-700">${fmtUSD(usdOf(priceIQDOf(p)))}</p>` : '';
+            return `<button onclick="addToCart('${p.id}')" ${out ? 'disabled' : ''} class="text-right bg-white rounded-2xl p-3.5 border-2 ${isSrv ? 'border-teal-200 hover:border-teal-500' : 'border-slate-200/80 hover:border-indigo-500'} shadow-sm flex flex-col justify-between min-h-[145px] box-press ${out ? 'opacity-50 grayscale' : ''}">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${isSrv ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600 font-mono'}">${isSrv ? 'هەقدەست' : (p.barcode || '---')}</span>
+                  ${isSrv ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">بێ تێچوو</span>` : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${out ? 'bg-rose-100 text-rose-700' : low ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">${out ? 'نەماوە' : `${p.stock} ماوە`}</span>`}
+                </div>
+                ${String(p.img || '').startsWith('data:image/') ? `<img src="${p.img}" class="w-14 h-14 rounded-lg object-cover mb-1" alt="">` : ''}
+                <h4 class="font-extrabold text-slate-900 text-sm leading-snug line-clamp-2">${p.name}</h4>
+              </div>
+              <div class="mt-3 pt-2 border-t border-slate-100 w-full">
+                <p class="font-black ${isSrv ? 'text-teal-700' : 'text-indigo-700'} text-base">${fmtIQD(priceIQDOf(p))}</p>
+                ${usdLine}
+              </div>
+            </button>`;
+          }).join('');
+      } else {
+        nestedHeader.classList.add('hidden');
+        prodGrid.classList.add('hidden');
+        topBoxes.classList.remove('hidden');
+        moreBoxes.classList.remove('hidden');
+        const boxHtml = (meta) => {
+          const count = meta.id === 'گشتی' ? state.products.length : state.products.filter(p => p.category === meta.id).length;
+          return `<button onclick="openCategory('${meta.id}')" class="group bg-white rounded-3xl p-4 sm:p-5 border-2 border-slate-200/80 hover:border-indigo-400 shadow-sm hover:shadow-lg text-right flex flex-col justify-between min-h-[130px] box-press">
+            <div class="flex items-start justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.color} text-white flex items-center justify-center shadow-md text-xl">
+                <i class="fa-solid ${meta.icon}"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${meta.softBg}">${count} بابەت</span>
+            </div>
+            <div class="mt-3">
+              <h3 class="text-sm sm:text-base font-black text-slate-900">${meta.label}</h3>
+            </div>
+          </button>`;
+        };
+        const firstTwo = state.categories.slice(0, 2);
+        const rest = state.categories.slice(2);
+        topBoxes.innerHTML = firstTwo.map(boxHtml).join('');
+        moreBoxes.innerHTML = rest.map(boxHtml).join('');
+      }
+      applyProUI();
+    };
+
+    // Debt Sub-Tab Expenses Renderer
+    window.renderDebtExpenses = () => {
+      const box = document.getElementById('debt-expenses-list');
+      if (!box) return;
+      const exps = state.expenses || [];
+      box.innerHTML = exps.length === 0
+        ? `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">هیچ خەرجییەک تۆمار نەکراوە.</div>`
+        : exps.map(x => `<div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm flex items-center justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900">${x.title}</h4>
+              <p class="text-[10px] text-slate-400 font-mono mt-1" dir="ltr">${fmtDateTime(x.createdAt)}</p>
+            </div>
+            <div class="text-left flex items-center gap-2">
+              <span class="font-black text-rose-600 text-sm">${fmtCur(x.amount ?? x.amountUSD, x.currency || 'USD')}</span>
+              <button onclick="deleteExpense('${x.id}')" class="p-2 rounded-lg bg-rose-50 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>`).join('');
+    };
+
+    // Debt Photo Attachment (with 3-Month Auto-Delete)
+    let pendingEntityPhoto = null;
     window.handleEntityPhoto = (input) => {
       const file = input.files && input.files[0];
-      input.value = '';
       if (!file) return;
-      if (!state.isPro) {
-        showToast('بارکردنی وێنە بۆ پاکێجی PROـیە (لە ڕێکخستن چالاکی بکە)', 'error');
-        return;
-      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
+          const canvas = document.createElement('canvas');
           const maxW = 600;
           const scale = Math.min(1, maxW / img.width);
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL('image/jpeg', 0.55);
-          pendingEntityPhoto = { photoData: dataUrl, photoDate: Date.now() };
-          showEntityPhotoPreview(dataUrl);
-          showToast('وێنەکە پەستێوەرکرا و ئامادەیە');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          pendingEntityPhoto = { photo: dataUrl, photoCreatedAt: new Date().toISOString() };
+          const prev = document.getElementById('entity-photo-preview');
+          if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+          document.getElementById('entity-photo-remove')?.classList.remove('hidden');
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     };
+    window.removeEntityPhoto = () => {
+      pendingEntityPhoto = { photo: null, photoCreatedAt: null };
+      const prev = document.getElementById('entity-photo-preview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      document.getElementById('entity-photo-remove')?.classList.add('hidden');
+    };
 
-    function cleanupExpiredDebtPhotos() {
-      const now = Date.now();
+    // Purge Debt Photos older than 90 days (3 months) — records stay untouched!
+    function purgeExpiredDebtPhotos() {
+      const cutoff = Date.now() - (90 * 24 * 60 * 60 * 1000);
       let changed = false;
       ['customers', 'suppliers'].forEach(key => {
         (state[key] || []).forEach(e => {
-          if (e.photoData && !e.keepPhoto && e.photoDate && (now - e.photoDate > THREE_MONTHS_MS)) {
-            e.photoData = null; // Deletes ONLY the photo, never the debt record!
-            e.photoExpired = true;
-            changed = true;
+          if (e.photo && e.photoCreatedAt && new Date(e.photoCreatedAt).getTime() < cutoff) {
+            delete e.photo; delete e.photoCreatedAt; changed = true;
           }
         });
       });
-      if (changed) saveCurrentShopData();
+      if (changed && state.currentShop) saveCurrentShopData();
     }
 
-    function checkDebtReminders() {
-      const now = Date.now();
-      let changed = false;
-      ['customers', 'suppliers'].forEach(key => {
-        (state[key] || []).forEach(e => {
-          if (e.reminderAt && !e.reminded) {
-            const target = new Date(e.reminderAt).getTime();
-            if (target && now >= target) {
-              e.reminded = true;
-              changed = true;
-              const msg = key === 'suppliers'
-                ? `کاتی دانەوەی قەرزە بۆ: ${e.name} (${fmtBal(balIQD(e), balUSD(e))})`
-                : `کاتی وەرگرتنەوەی قەرزە لە: ${e.name} (${fmtBal(balIQD(e), balUSD(e))})`;
-              showToast('🔔 ' + msg, 'info');
-              if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification('ئاگادارکەرەوەی قەرز', { body: msg }); } catch (err) {}
-              }
-            }
-          }
-        });
-      });
-      if (changed) saveCurrentShopData();
-    }
-    setInterval(checkDebtReminders, 30000);
-
-    function renderDebtExpenses() {
-      const el = document.getElementById('debt-expenses-list');
-      if (!el) return;
-      const list = state.expenses || [];
-      el.innerHTML = list.length === 0
-        ? `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">هیچ خەرجییەک تۆمار نەکراوە.</div>`
-        : list.map(x => `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
-            <div>
-              <h4 class="font-bold text-slate-900 text-sm">${x.title}</h4>
-              <p class="text-[10px] text-slate-400 font-mono mt-0.5" dir="ltr">${fmtDateTime(x.createdAt)}</p>
-            </div>
-            <div class="text-left">
-              <p class="font-black text-rose-600 text-sm">${fmtIQD(expIQD(x))}</p>
-              <button onclick="deleteExpense('${x.id}')" class="text-[10px] text-rose-500 font-bold mt-1">سڕینەوە</button>
-            </div>
-          </div>`).join('');
-    }
-
-    // Hook openAddEntityModal, editEntity, handleSaveEntity to carry reminderAt & photoData
-    const _origOpenAddEntity = window.openAddEntityModal;
-    window.openAddEntityModal = (type) => {
-      pendingEntityPhoto = null;
-      showEntityPhotoPreview('');
-      const rem = document.getElementById('entity-reminder');
-      if (rem) rem.value = '';
-      _origOpenAddEntity(type);
-    };
-
-    const _origEditEntity = window.editEntity;
-    window.editEntity = (type, id) => {
-      _origEditEntity(type, id);
-      const list = type === 'customer' ? state.customers : state.suppliers;
-      const e = list.find(x => x.id === id);
-      if (e) {
-        pendingEntityPhoto = null;
-        showEntityPhotoPreview(e.photoData);
-        const rem = document.getElementById('entity-reminder');
-        if (rem) rem.value = e.reminderAt || '';
-      }
-    };
-
+    // Wrap handleSaveEntity to attach optional reminder & photo
     const _origHandleSaveEntity = window.handleSaveEntity;
-    window.handleSaveEntity = (ev) => {
+    window.handleSaveEntity = (e) => {
+      e.preventDefault();
+      if (!state.ownerUnlocked) return needOwner();
       const type = document.getElementById('entity-type').value;
       const editId = document.getElementById('entity-edit-id').value;
-      const remVal = (document.getElementById('entity-reminder') || {}).value || null;
-      _origHandleSaveEntity(ev);
+      const cur = document.getElementById('entity-currency').value;
+      const amount = Number(document.getElementById('entity-balance').value) || 0;
+      const field = cur === 'IQD' ? 'balanceIQD' : 'balanceUSD';
+      const name = clean(document.getElementById('entity-name').value.trim());
+      const phone = clean(document.getElementById('entity-phone').value.trim());
+      const note = clean(document.getElementById('entity-note').value.trim());
+      const reminderAt = (document.getElementById('entity-reminder')?.value || '').trim();
+      const now = new Date().toISOString();
       const list = type === 'customer' ? state.customers : state.suppliers;
-      const target = editId ? list.find(x => x.id === editId) : list[0];
-      if (target) {
-        if (remVal) { target.reminderAt = remVal; target.reminded = false; }
-        if (pendingEntityPhoto) {
-          target.photoData = pendingEntityPhoto.photoData;
-          target.photoDate = pendingEntityPhoto.photoDate;
-          pendingEntityPhoto = null;
+      if (editId) {
+        const t = list.find(x => x.id === editId);
+        if (t) {
+          Object.assign(t, { name, phone, note, [field]: amount, reminderAt: reminderAt || null, lastTransactionDate: now });
+          if (pendingEntityPhoto) { t.photo = pendingEntityPhoto.photo; t.photoCreatedAt = pendingEntityPhoto.photoCreatedAt; }
         }
-        saveCurrentShopData();
-        renderDebts();
+      } else {
+        const obj = { id: genId(type === 'customer' ? 'c' : 'sup'), name, phone, balanceIQD: 0, balanceUSD: 0, note, reminderAt: reminderAt || null, lastTransactionDate: now };
+        if (pendingEntityPhoto && pendingEntityPhoto.photo) { obj.photo = pendingEntityPhoto.photo; obj.photoCreatedAt = pendingEntityPhoto.photoCreatedAt; }
+        obj[field] = amount; list.unshift(obj);
+        if (amount > 0) state.debtTransactions.unshift({ id: genId('t'), entityType: type, entityId: obj.id, type: 'debt', currency: cur, amount, note: note || 'قەرزی سەرەتایی', createdAt: now });
       }
+      pendingEntityPhoto = null;
+      saveCurrentShopData(); closeModal('entity-modal'); renderAll(); showToast('تۆمارکرا');
     };
 
-    const _origRenderAll = renderAll;
-    renderAll = function() {
-      _origRenderAll();
-      applyProUI();
-      cleanupExpiredDebtPhotos();
-      if (state.debtSubTab === 'expenses') renderDebtExpenses();
-    };
-  </script>
-
-  <!-- ================================================= -->
-  <!-- V6 INTEGRATED PATCH: FREE/PRO LOCK, OFFLINE KEYGEN, SAFE EDIT, DOUBLE-TAP POS -->
-  <!-- ================================================= -->
-  <script>
-    (function() {
-      const SECRET_SALT = "POS-SHAXOLAN-2026-KU-PRO-V5";
-      const FREE_MAX_BOXES = 8;
-      const FREE_MAX_ITEMS_PER_BOX = 5;
-      const PLAN_MONTHS = { "1M": 1, "3M": 3, "6M": 6, "12M": 12 };
-      const PLAN_PRICES = {
-        "1M": "٥,٠٠٠ د.ع",
-        "3M": "١٢,٥٠٠ د.ع (داشکانی ١٦.٧٪)",
-        "6M": "٢٢,٥٠٠ د.ع (داشکانی ٢٥٪)",
-        "12M": "٤٠,٠٠٠ د.ع (داشکانی ٣٣.٣٪)"
-      };
-
-      window.v6ComputeUnlockCode = function(prefix, reqNum) {
-        const str = `${SECRET_SALT}::${prefix.toUpperCase()}::${reqNum}`;
-        let h1 = 0xdeadbeef ^ str.length;
-        let h2 = 0x41c6ce57 ^ str.length;
-        for (let i = 0; i < str.length; i++) {
-          const ch = str.charCodeAt(i);
-          h1 = Math.imul(h1 ^ ch, 2654435761);
-          h2 = Math.imul(h2 ^ ch, 1597334677);
-        }
-        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-        const combined = (4294967296 * (2097151 & h2) + (h1 >>> 0)) % 900000 + 100000;
-        return String(Math.abs(Math.floor(combined)));
-      };
-
-      window.v6IsProActive = function() {
-        if (state.proExpiry && new Date(state.proExpiry).getTime() > Date.now()) return true;
-        return Boolean(state.isPro);
-      };
-
-      // Quick PIN auto-unlock (no submit button needed when matching)
-      window.autoUnlockOwnerPin = function() {
-        const inp = document.getElementById('pin-input');
-        if (!inp) return;
-        const val = inp.value.trim();
-        const target = String(state.ownerPin || '0000');
-        if (val.length === target.length && val === target) {
-          state.ownerUnlocked = true;
-          closeModal('pin-modal');
-          updateOwnerLockUI();
-          renderAll();
-          if (state.pendingOwnerTab) { switchTab(state.pendingOwnerTab); state.pendingOwnerTab = null; }
-          showToast('دۆخی خاوەن دوکان کرایەوە');
-        }
-      };
-
-      // Double-tap on "فرۆشتن" in bottom nav returns to category boxes
-      let _lastPosTap = 0;
-      window.handlePosDoubleTap = function() {
-        const now = Date.now();
-        if (state.activeCategory && now - _lastPosTap < 420) {
-          if (typeof backToCategories === 'function') backToCategories();
-        }
-        _lastPosTap = now;
-      };
-
-      // Override renderPOSView to split boxes: Top 4 (2x2), then search/barcode hub, then remaining boxes
-      const _origRenderPOS = window.renderPOSView || renderPOSView;
-      renderPOSView = function() {
-        const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
-        const topBoxes = document.getElementById('pos-category-boxes-top');
-        const moreBoxes = document.getElementById('pos-category-boxes-more');
-        const prodGrid = document.getElementById('pos-products-grid');
-        const nestedHeader = document.getElementById('pos-nested-header');
-        const clearBtn = document.getElementById('pos-search-clear');
-        if (clearBtn) clearBtn.classList.toggle('hidden', !q);
-
-        const pro = window.v6IsProActive();
-
-        if (q || state.activeCategory) {
-          if (topBoxes) topBoxes.classList.add('hidden');
-          if (moreBoxes) moreBoxes.classList.add('hidden');
-          if (prodGrid) prodGrid.classList.remove('hidden');
-
-          let filtered = state.products;
-          if (q) {
-            if (nestedHeader) nestedHeader.classList.add('hidden');
-            filtered = state.products.filter(p => (p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q));
-          } else {
-            if (nestedHeader) nestedHeader.classList.remove('hidden');
-            const meta = state.categories.find(m => m.id === state.activeCategory) || state.categories[state.categories.length - 1];
-            document.getElementById('pos-active-cat-title').textContent = meta.label;
-            document.getElementById('pos-active-cat-icon').innerHTML = `<i class="fa-solid ${meta.icon}"></i>`;
-            filtered = state.activeCategory === 'گشتی' ? state.products : state.products.filter(p => p.category === state.activeCategory);
-            document.getElementById('pos-active-cat-count').textContent = `${filtered.length} بابەتی بەردەست`;
+    // Check Debt Reminders every 60 seconds
+    function checkDebtReminders() {
+      const nowMs = Date.now();
+      ['customers', 'suppliers'].forEach(key => {
+        (state[key] || []).forEach(e => {
+          if (e.reminderAt && !e._reminded && new Date(e.reminderAt).getTime() <= nowMs) {
+            e._reminded = true;
+            showToast(`🔔 ئاگادارکەرەوە: کاتی قەرزی ${e.name} هاتووە!`, 'info');
           }
-
-          prodGrid.innerHTML = filtered.length === 0
-            ? `<div class="col-span-full bg-white rounded-2xl border p-10 text-center text-slate-400 text-sm">هیچ بابەتێک لەم خانەیەدا نییە — پەنجە لە «زیادکردن لەم خانەیە» بدە.</div>`
-            : filtered.map((p, idx) => {
-              const isSrv = !!p.isService;
-              const locked = !pro && !q && state.activeCategory !== 'گشتی' && idx >= FREE_MAX_ITEMS_PER_BOX;
-              const out = !isSrv && Number(p.stock) <= 0, low = !isSrv && Number(p.stock) <= 3 && !out;
-              return `<div class="relative bg-white rounded-2xl p-3.5 border-2 ${locked ? 'border-dashed border-slate-300 opacity-65' : isSrv ? 'border-teal-200 hover:border-teal-500' : 'border-slate-200/80 hover:border-indigo-500'} shadow-sm flex flex-col justify-between min-h-[145px]">
-                ${locked ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">🔒 PRO</span>` : ''}
-                ${!locked ? `<button type="button" onclick="event.stopPropagation(); editProduct('${p.id}')" title="دەستکاری و سڕینەوە" class="absolute top-2 left-2 w-8 h-8 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 flex items-center justify-center text-xs box-press">✏️</button>` : ''}
-                <button onclick="${locked ? `showToast('ئەم بابەتە سەروو سنووری خۆڕاییە و قفڵ کراوە (ناسڕێتەوە)', 'info')` : `addToCart('${p.id}')`}" ${out && !locked ? 'disabled' : ''} class="text-right flex-1 flex flex-col justify-between w-full ${out && !locked ? 'opacity-50 grayscale' : ''}">
-                  <div>
-                    <div class="flex items-start justify-between gap-2 mb-2 pl-9">
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${isSrv ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600 font-mono'}">${isSrv ? 'هەقدەست' : (p.barcode || '---')}</span>
-                    </div>
-                    ${String(p.img || '').startsWith('data:image/') ? `<img src="${p.img}" class="w-14 h-14 rounded-lg object-cover mb-1" alt="">` : ''}
-                    <h4 class="font-extrabold text-slate-900 text-sm leading-snug line-clamp-2">${p.name}</h4>
-                  </div>
-                  <div class="mt-3 pt-2 border-t border-slate-100 w-full flex items-end justify-between">
-                    <div>
-                      <p class="font-black ${isSrv ? 'text-teal-700' : 'text-indigo-700'} text-base">${fmtIQD(priceIQDOf(p))}</p>
-                      <p class="text-[11px] font-bold font-mono text-emerald-700 pro-usd-el">${fmtUSD(usdOf(priceIQDOf(p)))}</p>
-                    </div>
-                    ${isSrv ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">بێ تێچوو</span>` : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${out ? 'bg-rose-100 text-rose-700' : low ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">${out ? 'نەماوە' : `${p.stock} ماوە`}</span>`}
-                  </div>
-                </button>
-              </div>`;
-            }).join('');
-        } else {
-          if (nestedHeader) nestedHeader.classList.add('hidden');
-          if (prodGrid) prodGrid.classList.add('hidden');
-          if (topBoxes) topBoxes.classList.remove('hidden');
-          if (moreBoxes) moreBoxes.classList.remove('hidden');
-
-          const makeBoxHtml = (meta, idx) => {
-            const locked = !pro && idx >= FREE_MAX_BOXES;
-            const count = meta.id === 'گشتی' ? state.products.length : state.products.filter(p => p.category === meta.id).length;
-            return `<button onclick="${locked ? `showToast('ئەم خانەیە لە پلانی خۆڕاییدا قفڵ کراوە (ناسڕێتەوە)', 'info')` : `openCategory('${meta.id}')`}" class="group relative bg-white rounded-3xl p-4 border-2 ${locked ? 'border-dashed border-slate-300 opacity-65' : 'border-slate-200/80 hover:border-indigo-400'} shadow-sm hover:shadow-lg text-right flex flex-col justify-between min-h-[128px] box-press">
-              ${locked ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">🔒 PRO</span>` : ''}
-              <div class="flex items-start justify-between w-full">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.color} text-white flex items-center justify-center shadow-md text-xl">
-                  <i class="fa-solid ${meta.icon}"></i>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${meta.softBg}">${count} بابەت</span>
-              </div>
-              <div class="mt-3">
-                <h3 class="text-sm sm:text-base font-black text-slate-900">${meta.label}</h3>
-                <p class="text-[10px] font-semibold text-slate-400 mt-0.5">پەنجە لێبدە بۆ کردنەوە</p>
-              </div>
-            </button>`;
-          };
-
-          if (topBoxes) topBoxes.innerHTML = state.categories.slice(0, 4).map((m, i) => makeBoxHtml(m, i)).join('');
-          if (moreBoxes) moreBoxes.innerHTML = state.categories.slice(4).map((m, i) => makeBoxHtml(m, i + 4)).join('');
-        }
-      };
-
-      // Update activateProCode to support offline request codes (1M/3M/6M/12M) + fallback legacy codes
-      window.activateProCode = function(e) {
-        e.preventDefault();
-        const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
-        if (code === 'PRO2026' || code === 'FROSHGA2026') {
-          const exp = new Date(); exp.setMonth(exp.getMonth() + 12);
-          state.isPro = true; state.proExpiry = exp.toISOString();
-          saveCurrentShopData(); applyProUI(); renderAll();
-          showToast('پیرۆزە! پاکێجی PRO بە سەرکەوتوویی چالاک کرا');
-          return;
-        }
-        // Offline format: 1M-XXXX:123456 or just verify via prompt/modal if needed
-        const m = code.match(/^(1M|3M|6M|12M)-(\d{4,6}):(\d{6})$/);
-        if (m) {
-          const expected = window.v6ComputeUnlockCode(m[1], m[2]);
-          if (m[3] === expected) {
-            const months = PLAN_MONTHS[m[1]] || 1;
-            const base = (state.proExpiry && new Date(state.proExpiry) > new Date()) ? new Date(state.proExpiry) : new Date();
-            base.setMonth(base.getMonth() + months);
-            state.isPro = true; state.proExpiry = base.toISOString();
-            saveCurrentShopData(); applyProUI(); renderAll();
-            showToast(`پیرۆزە! پلانی PRO بۆ ${months} مانگ چالاک کرا`);
-            return;
-          }
-        }
-        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
-      };
-
-      // Add Offline PIN Reset helper (RST-PIN-XXXX / RST-APP-XXXX)
-      window.openOfflinePinReset = function(type) {
-        const prefix = type === 'app' ? 'RST-APP' : 'RST-PIN';
-        const reqNum = String(Math.floor(1000 + Math.random() * 9000));
-        const unlock = prompt(`کۆدی داواکارییەکەت بۆ پشتگیری بنێرە:\n${prefix}-${reqNum}\n\nدواتر کۆدی کردنەوەکە (٦ ژمارە) لێرە بنووسە:`);
-        if (!unlock) return;
-        if (unlock.trim() !== window.v6ComputeUnlockCode(prefix, reqNum)) {
-          return showToast('کۆدی کردنەوەکە هەڵەیە!', 'error');
-        }
-        const newPin = prompt('ڕەمزی نوێ بنووسە (لانیکەم ٤ ژمارە):');
-        if (!newPin || newPin.trim().length < 4) return showToast('ڕەمزەکە دەبێت لانیکەم ٤ ژمارە بێت', 'error');
-        state.ownerPin = newPin.trim();
-        saveCurrentShopData();
-        showToast('ڕەمزی نوێ بە سەرکەوتوویی دانرا ✓');
-      };
-
-      // Add single Web Share button helper
-      window.v6ShareText = async function(title, text) {
-        if (navigator.share) {
-          try { await navigator.share({ title, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-        }
-        navigator.clipboard?.writeText(text).then(() => showToast('دەقەکە کۆپی کرا بۆ شەیرکردن ✓'));
-      };
-    })();
-  </script>
-
-  <!-- ================================================= -->
-  <!-- V7 INTEGRATED PATCH: 4 FONTS, PRO REMINDERS, 5D TRIAL & BEEP -->
-  <!-- ================================================= -->
-  <script>
-    (function() {
-      // ١. دەنگی بیپ (Beep) بە Web Audio API بەبێ پێویستی بە فایلی MP3 (١٠٠٪ ئۆفڵاین)
-      let _audioCtx = null;
-      window.playBeep = function(type = 'ok') {
-        try {
-          if (!_audioCtx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
-            _audioCtx = new AC();
-          }
-          if (_audioCtx.state === 'suspended') _audioCtx.resume();
-          const now = _audioCtx.currentTime;
-          if (type === 'err') {
-            // دوو بیپی نزم بۆ هەڵە (وەک جیهازی بارکۆدی سوپەرمارکێت)
-            [0, 0.14].forEach(offset => {
-              const osc = _audioCtx.createOscillator();
-              const gain = _audioCtx.createGain();
-              osc.type = 'square';
-              osc.frequency.setValueAtTime(320, now + offset);
-              gain.gain.setValueAtTime(0.0001, now + offset);
-              gain.gain.linearRampToValueAtTime(0.2, now + offset + 0.005);
-              gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
-              osc.connect(gain);
-              gain.connect(_audioCtx.destination);
-              osc.start(now + offset);
-              osc.stop(now + offset + 0.12);
-            });
-          } else {
-            // بیپی ڕەسەنی جیهازی بارکۆد (تیژ، کورت، ڕوون: 2800Hz square wave)
-            const osc = _audioCtx.createOscillator();
-            const gain = _audioCtx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(2800, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.18, now + 0.004);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-            osc.connect(gain);
-            gain.connect(_audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.08);
-          }
-        } catch (e) {}
-      };
-
-      // بەستنەوەی دەنگی بیپ بە زیادکردن بۆ سەبەتە
-      const _origAddToCart = window.addToCart;
-      if (typeof _origAddToCart === 'function') {
-        window.addToCart = function(id) {
-          const prevLen = (state.cart || []).reduce((a, b) => a + b.qty, 0);
-          _origAddToCart(id);
-          const nextLen = (state.cart || []).reduce((a, b) => a + b.qty, 0);
-          if (nextLen > prevLen) window.playBeep('ok');
-        };
-      }
-
-      // بەستنەوەی دەنگی بیپ بە سکێنەری بارکۆد
-      if (typeof onBarcodeScanned === 'function') {
-        const _origScan = onBarcodeScanned;
-        onBarcodeScanned = function(code) {
-          window.playBeep('ok');
-          return _origScan(code);
-        };
-      }
-
-      // بەستنەوەی دەنگی بیپ بە تۆمارکردنی کاڵا، هەقدەست و خانەی نوێ
-      ['handleSaveProduct', 'handleSaveService', 'handleSaveCategory'].forEach(fnName => {
-        const orig = window[fnName];
-        if (typeof orig === 'function') {
-          window[fnName] = function(e) {
-            orig(e);
-            window.playBeep('ok');
-          };
-        }
+        });
       });
+    }
+    setInterval(checkDebtReminders, 60000);
+    setTimeout(() => { purgeExpiredDebtPhotos(); checkDebtReminders(); applyProUI(); }, 1500);
 
-      // ٢. هەڵبژاردنی ٤ جۆر فۆنت (Vazirmatn خۆڕایی، ئەوانی تر PRO)
-      window.setAppFont = function(fontName, isProOnly) {
-        if (isProOnly && !window.v6IsProActive()) {
-          window.playBeep('err');
-          showToast('ئەم فۆنتە تایبەتە بە پاکێجی PRO', 'error');
-          return;
-        }
-        document.body.style.fontFamily = `'${fontName}', system-ui, sans-serif`;
-        state.appFont = fontName;
-        if (typeof saveCurrentShopData === 'function') saveCurrentShopData();
-        window.playBeep('ok');
-        showToast(`فۆنتی بەرنامە گۆڕدرا بۆ ${fontName}`);
-      };
-
-      // ٣. داواکردنی تێستی ٥ ڕۆژەی PRO لە ڕێگەی ئەدمین کەیجن (تەنها یەک جار بۆ هەر دوکانێک)
-      window.requestFiveDayTrial = function() {
-        if (state.usedTrial) {
-          window.playBeep('err');
-          return showToast('ئەم دوکانە پێشتر تێستی ٥ ڕۆژەی بەکارهێناوە!', 'error');
-        }
-        const reqNum = String(Math.floor(1000 + Math.random() * 9000));
-        const reqCode = `5D-${reqNum}`;
-        const disp = document.getElementById('trial-req-display');
-        if (disp) disp.textContent = reqCode;
-        navigator.clipboard?.writeText(reqCode).catch(() => {});
-        window.playBeep('ok');
-        showToast(`کۆدی داواکاری (${reqCode}) دروستکرا و کۆپی کرا. بۆ ئەدمین بینێرە!`, 'info');
-      };
-
-      // ٤. نوێکردنەوەی activateProCode بۆ وەرگرتنی 5D-XXXX:XXXXXX لەگەڵ پلانەکانی تر
-      const PLAN_MONTHS = { "1M": 1, "3M": 3, "6M": 6, "12M": 12 };
-      window.activateProCode = function(e) {
-        e.preventDefault();
-        const code = (document.getElementById('pro-code-input').value || '').trim().toUpperCase();
-        if (code === 'PRO2026' || code === 'FROSHGA2026') {
-          const exp = new Date(); exp.setMonth(exp.getMonth() + 12);
-          state.isPro = true; state.proExpiry = exp.toISOString();
-          saveCurrentShopData(); applyProUI(); renderAll();
-          window.playBeep('ok');
-          return showToast('پیرۆزە! پاکێجی PRO چالاک کرا');
-        }
-        const m = code.match(/^(5D|1M|3M|6M|12M)-(\d{4,6}):(\d{6})$/);
-        if (m) {
-          const expected = window.v6ComputeUnlockCode(m[1], m[2]);
-          if (m[3] === expected) {
-            if (m[1] === '5D') {
-              if (state.usedTrial) {
-                window.playBeep('err');
-                return showToast('تێستی ٥ ڕۆژە پێشتر بەکارهێنراوە!', 'error');
-              }
-              const exp = new Date(); exp.setDate(exp.getDate() + 5);
-              state.isPro = true; state.proExpiry = exp.toISOString(); state.usedTrial = true;
-              saveCurrentShopData(); applyProUI(); renderAll();
-              window.playBeep('ok');
-              return showToast('پیرۆزە! تێستی ٥ ڕۆژەی PRO چالاک کرا');
-            }
-            const months = PLAN_MONTHS[m[1]] || 1;
-            const base = (state.proExpiry && new Date(state.proExpiry) > new Date()) ? new Date(state.proExpiry) : new Date();
-            base.setMonth(base.getMonth() + months);
-            state.isPro = true; state.proExpiry = base.toISOString();
-            saveCurrentShopData(); applyProUI(); renderAll();
-            window.playBeep('ok');
-            return showToast(`پیرۆزە! پلانی PRO بۆ ${months} مانگ چالاک کرا`);
-          }
-        }
-        window.playBeep('err');
-        showToast('کۆدی چالاککردن هەڵەیە!', 'error');
-      };
-
-      // ٥. نۆتیفیکەیشنی قەرز تەنها بۆ PRO
-      if (typeof checkDebtReminders === 'function') {
-        const _origCheckDebtReminders = checkDebtReminders;
-        checkDebtReminders = function() {
-          if (!window.v6IsProActive()) return;
-          if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().catch(() => {});
-          }
-          _origCheckDebtReminders();
-        };
-      }
-
-      // جێبەجێکردنی فۆنتی پاشەکەوتکراو کاتی کردنەوەی بەرنامە
-      if (state.appFont && (state.appFont === 'Vazirmatn' || window.v6IsProActive())) {
-        document.body.style.fontFamily = `'${state.appFont}', system-ui, sans-serif`;
-      }
-    })();
-  </script>
-
-  <!-- ================================================= -->
-  <!-- V8 INTEGRATED PATCH: LIVE PREVIEW + SAVE PAYWALL  -->
-  <!-- ================================================= -->
-  <div id="v8-preview-bar" class="hidden fixed bottom-16 lg:bottom-4 inset-x-3 lg:inset-x-auto lg:left-4 z-[85] max-w-md mx-auto lg:mx-0 bg-slate-900 text-white rounded-2xl p-3 shadow-2xl border border-amber-400/50 flex items-center justify-between gap-2">
-    <div class="text-xs font-bold leading-snug">
-      <span class="text-amber-400 font-black">👁️ تاقیکردنەوەی ڕاستەوخۆ</span>
-      <p class="text-[11px] text-slate-300">بۆ جێگیرکردن و پاشەکەوتکردنی ئەم گۆڕانکارییانە، پاکێجی PRO پێویستە.</p>
-    </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" onclick="v8SavePreviewSettings()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black box-press">🔒 پاشەکەوت</button>
-      <button type="button" onclick="v8RevertPreview()" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">گەڕاندنەوە</button>
-    </div>
-  </div>
-
-  <script>
-    (function() {
-      let _previewTheme = null;
-      let _previewFont = null;
-
-      function updatePreviewBar() {
-        const bar = document.getElementById('v8-preview-bar');
-        if (!bar) return;
-        const hasPending = !window.v6IsProActive() && (
-          (_previewTheme && _previewTheme !== state.theme) ||
-          (_previewFont && _previewFont !== (state.appFont || 'Vazirmatn'))
-        );
-        bar.classList.toggle('hidden', !hasPending);
-      }
-
-      // ١. تاقیکردنەوەی ڕاستەوخۆی ڕەنگ (Theme Preview)
-      const _origSetTheme = window.setTheme;
-      window.setTheme = function(themeName) {
-        if (window.v6IsProActive()) {
-          _previewTheme = null;
-          updatePreviewBar();
-          if (typeof _origSetTheme === 'function') _origSetTheme(themeName);
-          return;
-        }
-        // بۆ وەشانی خۆڕایی: تەنها لەسەر شاشەکە دەیگۆڕێت بەبێ سەیڤکردن
-        document.body.classList.remove('theme-blue', 'theme-emerald', 'theme-purple', 'theme-amber', 'theme-dark');
-        document.body.classList.add(themeName);
-        _previewTheme = themeName;
-        if (typeof window.playBeep === 'function') window.playBeep('ok');
-        showToast('پێشاندانی ڕاستەوخۆ (بۆ پاشەکەوتکردن PRO پێویستە)', 'info');
-        updatePreviewBar();
-      };
-
-      // ٢. تاقیکردنەوەی ڕاستەوخۆی فۆنت (Font Preview)
-      const _origSetAppFont = window.setAppFont;
-      window.setAppFont = function(fontName, isProOnly) {
-        if (!isProOnly || window.v6IsProActive()) {
-          _previewFont = null;
-          updatePreviewBar();
-          if (typeof _origSetAppFont === 'function') _origSetAppFont(fontName, false);
-          return;
-        }
-        // بۆ وەشانی خۆڕایی: فۆنتەکە ڕاستەوخۆ لەسەر شاشە دەگۆڕێت بەبێ سەیڤکردن
-        document.body.style.fontFamily = `'${fontName}', system-ui, sans-serif`;
-        _previewFont = fontName;
-        if (typeof window.playBeep === 'function') window.playBeep('ok');
-        showToast(`پێشاندانی فۆنتی ${fontName} (بۆ پاشەکەوتکردن PRO پێویستە)`, 'info');
-        updatePreviewBar();
-      };
-
-      // ٣. دوگمەی پاشەکەوتکردنی گۆڕانکارییەکان (Paywall)
-      window.v8SavePreviewSettings = function() {
-        if (!window.v6IsProActive()) {
-          if (typeof window.playBeep === 'function') window.playBeep('err');
-          showToast('هەموو گۆڕانکارییەکانی فۆنت و ڕەنگ تەنها لە پاکێجی PRO پاشەکەوت دەکرێن!', 'error');
-          return;
-        }
-        if (_previewTheme) { state.theme = _previewTheme; _previewTheme = null; }
-        if (_previewFont) { state.appFont = _previewFont; _previewFont = null; }
-        if (typeof saveCurrentShopData === 'function') saveCurrentShopData();
-        updatePreviewBar();
-        if (typeof window.playBeep === 'function') window.playBeep('ok');
-        showToast('گۆڕانکارییەکان پاشەکەوت کران ✓');
-      };
-
-      // ٤. گەڕاندنەوەی دۆخی بنەڕەتی (Revert)
-      window.v8RevertPreview = function() {
-        _previewTheme = null;
-        _previewFont = null;
-        document.body.classList.remove('theme-blue', 'theme-emerald', 'theme-purple', 'theme-amber', 'theme-dark');
-        document.body.classList.add(state.theme || 'theme-blue');
-        const savedFont = state.appFont || 'Vazirmatn';
-        document.body.style.fontFamily = `'${savedFont}', system-ui, sans-serif`;
-        updatePreviewBar();
-        showToast('گەڕێندرایەوە سەر دۆخی پاشەکەوتکراو', 'info');
-      };
-
-      // ٥. پاشەکەوتکردنی کاڵا بە وێنە تەنها بۆ PRO (بەڵام وێنەکە پێشان دەدرێت)
-      const _origHandleSaveProduct = window.handleSaveProduct;
-      if (typeof _origHandleSaveProduct === 'function') {
-        window.handleSaveProduct = function(e) {
-          const previewImg = document.getElementById('prod-photo-preview');
-          const hasPhoto = previewImg && !previewImg.classList.contains('hidden') && previewImg.src;
-          if (hasPhoto && !window.v6IsProActive()) {
-            e.preventDefault();
-            if (typeof window.playBeep === 'function') window.playBeep('err');
-            showToast('پاشەکەوتکردنی کاڵا بە وێنە تایبەتە بە پاکێجی PRO! وێنەکە بسڕەوە یان PRO چالاک بکە.', 'error');
-            return;
-          }
-          return _origHandleSaveProduct(e);
-        };
-      }
-    })();
   </script>
 </body>
 </html>
