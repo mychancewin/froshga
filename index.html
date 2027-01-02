@@ -97,6 +97,88 @@
       }
       .no-print { display: none !important; }
     }
+  
+    /* === FULL-INTERFACE COHESIVE THEMES (Blue, Emerald, Purple, Amber, Dark) === */
+    body.theme-blue {
+      --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: rgba(255,255,255,0.14); --primary-text: #dbeafe;
+      --bg-main: #0f2a5e; --bg-card: #163b7a; --text-main: #f8fafc; --text-muted: #bfdbfe; --border-color: rgba(147,197,253,0.3);
+    }
+    body.theme-emerald {
+      --primary: #059669; --primary-hover: #047857; --primary-soft: rgba(255,255,255,0.14); --primary-text: #d1fae5;
+      --bg-main: #063d2d; --bg-card: #0c5740; --text-main: #f8fafc; --text-muted: #a7f3d0; --border-color: rgba(110,231,183,0.3);
+    }
+    body.theme-purple {
+      --primary: #7c3aed; --primary-hover: #6d28d9; --primary-soft: rgba(255,255,255,0.14); --primary-text: #ede9fe;
+      --bg-main: #2e1065; --bg-card: #431887; --text-main: #f8fafc; --text-muted: #ddd6fe; --border-color: rgba(196,181,253,0.3);
+    }
+    body.theme-amber {
+      --primary: #d97706; --primary-hover: #b45309; --primary-soft: rgba(255,255,255,0.16); --primary-text: #fef3c7;
+      --bg-main: #451a03; --bg-card: #612606; --text-main: #fffbeb; --text-muted: #fde68a; --border-color: rgba(252,211,77,0.35);
+    }
+    body.theme-dark {
+      --primary: #6366f1; --primary-hover: #4f46e5; --primary-soft: rgba(99,102,241,0.22); --primary-text: #c7d2fe;
+      --bg-main: #0f172a; --bg-card: #1e293b; --text-main: #f1f5f9; --text-muted: #94a3b8; --border-color: #334155;
+    }
+
+    body.theme-blue, body.theme-emerald, body.theme-purple, body.theme-amber, body.theme-dark {
+      background-color: var(--bg-main) !important;
+      color: var(--text-main) !important;
+    }
+    body.theme-blue .bg-white, body.theme-emerald .bg-white, body.theme-purple .bg-white, body.theme-amber .bg-white, body.theme-dark .bg-white,
+    body.theme-blue aside, body.theme-emerald aside, body.theme-purple aside, body.theme-amber aside, body.theme-dark aside,
+    body.theme-blue header, body.theme-emerald header, body.theme-purple header, body.theme-amber header, body.theme-dark header,
+    body.theme-blue nav.fixed, body.theme-emerald nav.fixed, body.theme-purple nav.fixed, body.theme-amber nav.fixed, body.theme-dark nav.fixed {
+      background-color: var(--bg-card) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border-color) !important;
+    }
+    body.theme-blue .bg-slate-50, body.theme-blue .bg-slate-100,
+    body.theme-emerald .bg-slate-50, body.theme-emerald .bg-slate-100,
+    body.theme-purple .bg-slate-50, body.theme-purple .bg-slate-100,
+    body.theme-amber .bg-slate-50, body.theme-amber .bg-slate-100,
+    body.theme-dark .bg-slate-50, body.theme-dark .bg-slate-100 {
+      background-color: rgba(255,255,255,0.08) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border-color) !important;
+    }
+    body.theme-blue .text-slate-900, body.theme-blue .text-slate-800, body.theme-blue .text-slate-700,
+    body.theme-emerald .text-slate-900, body.theme-emerald .text-slate-800, body.theme-emerald .text-slate-700,
+    body.theme-purple .text-slate-900, body.theme-purple .text-slate-800, body.theme-purple .text-slate-700,
+    body.theme-amber .text-slate-900, body.theme-amber .text-slate-800, body.theme-amber .text-slate-700,
+    body.theme-dark .text-slate-900, body.theme-dark .text-slate-800, body.theme-dark .text-slate-700 {
+      color: #ffffff !important;
+    }
+    body.theme-blue .text-slate-600, body.theme-blue .text-slate-500, body.theme-blue .text-slate-400,
+    body.theme-emerald .text-slate-600, body.theme-emerald .text-slate-500, body.theme-emerald .text-slate-400,
+    body.theme-purple .text-slate-600, body.theme-purple .text-slate-500, body.theme-purple .text-slate-400,
+    body.theme-amber .text-slate-600, body.theme-amber .text-slate-500, body.theme-amber .text-slate-400,
+    body.theme-dark .text-slate-600, body.theme-dark .text-slate-500, body.theme-dark .text-slate-400 {
+      color: var(--text-muted) !important;
+    }
+    body.theme-blue input, body.theme-blue select, body.theme-blue textarea,
+    body.theme-emerald input, body.theme-emerald select, body.theme-emerald textarea,
+    body.theme-purple input, body.theme-purple select, body.theme-purple textarea,
+    body.theme-amber input, body.theme-amber select, body.theme-amber textarea,
+    body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+      background-color: rgba(0,0,0,0.22) !important;
+      color: #ffffff !important;
+      border-color: var(--border-color) !important;
+    }
+    body.theme-blue input::placeholder, body.theme-emerald input::placeholder, body.theme-purple input::placeholder, body.theme-amber input::placeholder, body.theme-dark input::placeholder {
+      color: rgba(255,255,255,0.55) !important;
+    }
+    body.theme-blue .border-slate-200, body.theme-blue .border-slate-100,
+    body.theme-emerald .border-slate-200, body.theme-emerald .border-slate-100,
+    body.theme-purple .border-slate-200, body.theme-purple .border-slate-100,
+    body.theme-amber .border-slate-200, body.theme-amber .border-slate-100,
+    body.theme-dark .border-slate-200, body.theme-dark .border-slate-100 {
+      border-color: var(--border-color) !important;
+    }
+    /* Preserve crisp white print surfaces */
+    @media print {
+      body, body * { color: #000000 !important; background: #ffffff !important; }
+    }
+
   </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#5E2B97">
@@ -1560,9 +1642,8 @@
 
     function saveCurrentShopData() {
       if (!state.currentShop) return false;
-if (!base) {
-  base = toMap(state);
-}      LISTS.forEach(n => clean(state[n]));
+      if (!base) { base = toMap(state); }
+      LISTS.forEach(n => clean(state[n]));
       const cur = toMap(state);
       diff(base, cur);
       base = cur;
@@ -2198,7 +2279,7 @@ if (!base) {
     function renderPOSView() {
       const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
       const catBoxes = document.getElementById('pos-category-boxes');
-if (!catBoxes) return;
+      if (!catBoxes) return;
       const prodGrid = document.getElementById('pos-products-grid');
       const nestedHeader = document.getElementById('pos-nested-header');
       document.getElementById('pos-search-clear').classList.toggle('hidden', !q);
@@ -2343,7 +2424,7 @@ if (!catBoxes) return;
     }
     window.completeCashSale = () => {
       if (state.cart.length === 0) return showToast('سەبەتە بەتاڵە!', 'error');
-      if (!base) return showToast('چاوەڕێ بکە تا داتای دوکان دەگات', 'error');
+      if (!base) base = toMap(state);
       const t = getCartTotals();
       finishSale(buildSale(t, t.totalIQD, t.roundOffIQD, { paymentType: 'کاش', customerId: null, customerName: 'مەشتەری نەقد' }), 'فرۆشتنی کاش تۆمارکرا');
     };
@@ -2372,7 +2453,7 @@ if (!catBoxes) return;
     window.confirmDebtSale = (e) => {
       e.preventDefault();
       if (state.cart.length === 0) return;
-      if (!base) return showToast('چاوەڕێ بکە تا داتای دوکان دەگات', 'error');
+      if (!base) base = toMap(state);
       const t = getCartTotals(), cur = debtCur(), total = debtTotal(), paid = downPayment(), remaining = total - paid;
       const field = cur === 'IQD' ? 'balanceIQD' : 'balanceUSD';
       const now = new Date().toISOString();
