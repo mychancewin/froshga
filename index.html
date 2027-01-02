@@ -16,6 +16,9 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <!-- html5-qrcode for mobile camera barcode scanning -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- html2canvas & jsPDF for Receipt Image / PDF Sharing -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <!-- Firebase Compat SDKs (App, Auth & Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -97,88 +100,8 @@
       }
       .no-print { display: none !important; }
     }
-  
-    /* === FULL-INTERFACE COHESIVE THEMES (Blue, Emerald, Purple, Amber, Dark) === */
-    body.theme-blue {
-      --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: rgba(255,255,255,0.14); --primary-text: #dbeafe;
-      --bg-main: #0f2a5e; --bg-card: #163b7a; --text-main: #f8fafc; --text-muted: #bfdbfe; --border-color: rgba(147,197,253,0.3);
-    }
-    body.theme-emerald {
-      --primary: #059669; --primary-hover: #047857; --primary-soft: rgba(255,255,255,0.14); --primary-text: #d1fae5;
-      --bg-main: #063d2d; --bg-card: #0c5740; --text-main: #f8fafc; --text-muted: #a7f3d0; --border-color: rgba(110,231,183,0.3);
-    }
-    body.theme-purple {
-      --primary: #7c3aed; --primary-hover: #6d28d9; --primary-soft: rgba(255,255,255,0.14); --primary-text: #ede9fe;
-      --bg-main: #2e1065; --bg-card: #431887; --text-main: #f8fafc; --text-muted: #ddd6fe; --border-color: rgba(196,181,253,0.3);
-    }
-    body.theme-amber {
-      --primary: #d97706; --primary-hover: #b45309; --primary-soft: rgba(255,255,255,0.16); --primary-text: #fef3c7;
-      --bg-main: #451a03; --bg-card: #612606; --text-main: #fffbeb; --text-muted: #fde68a; --border-color: rgba(252,211,77,0.35);
-    }
-    body.theme-dark {
-      --primary: #6366f1; --primary-hover: #4f46e5; --primary-soft: rgba(99,102,241,0.22); --primary-text: #c7d2fe;
-      --bg-main: #0f172a; --bg-card: #1e293b; --text-main: #f1f5f9; --text-muted: #94a3b8; --border-color: #334155;
-    }
-
-    body.theme-blue, body.theme-emerald, body.theme-purple, body.theme-amber, body.theme-dark {
-      background-color: var(--bg-main) !important;
-      color: var(--text-main) !important;
-    }
-    body.theme-blue .bg-white, body.theme-emerald .bg-white, body.theme-purple .bg-white, body.theme-amber .bg-white, body.theme-dark .bg-white,
-    body.theme-blue aside, body.theme-emerald aside, body.theme-purple aside, body.theme-amber aside, body.theme-dark aside,
-    body.theme-blue header, body.theme-emerald header, body.theme-purple header, body.theme-amber header, body.theme-dark header,
-    body.theme-blue nav.fixed, body.theme-emerald nav.fixed, body.theme-purple nav.fixed, body.theme-amber nav.fixed, body.theme-dark nav.fixed {
-      background-color: var(--bg-card) !important;
-      color: var(--text-main) !important;
-      border-color: var(--border-color) !important;
-    }
-    body.theme-blue .bg-slate-50, body.theme-blue .bg-slate-100,
-    body.theme-emerald .bg-slate-50, body.theme-emerald .bg-slate-100,
-    body.theme-purple .bg-slate-50, body.theme-purple .bg-slate-100,
-    body.theme-amber .bg-slate-50, body.theme-amber .bg-slate-100,
-    body.theme-dark .bg-slate-50, body.theme-dark .bg-slate-100 {
-      background-color: rgba(255,255,255,0.08) !important;
-      color: var(--text-main) !important;
-      border-color: var(--border-color) !important;
-    }
-    body.theme-blue .text-slate-900, body.theme-blue .text-slate-800, body.theme-blue .text-slate-700,
-    body.theme-emerald .text-slate-900, body.theme-emerald .text-slate-800, body.theme-emerald .text-slate-700,
-    body.theme-purple .text-slate-900, body.theme-purple .text-slate-800, body.theme-purple .text-slate-700,
-    body.theme-amber .text-slate-900, body.theme-amber .text-slate-800, body.theme-amber .text-slate-700,
-    body.theme-dark .text-slate-900, body.theme-dark .text-slate-800, body.theme-dark .text-slate-700 {
-      color: #ffffff !important;
-    }
-    body.theme-blue .text-slate-600, body.theme-blue .text-slate-500, body.theme-blue .text-slate-400,
-    body.theme-emerald .text-slate-600, body.theme-emerald .text-slate-500, body.theme-emerald .text-slate-400,
-    body.theme-purple .text-slate-600, body.theme-purple .text-slate-500, body.theme-purple .text-slate-400,
-    body.theme-amber .text-slate-600, body.theme-amber .text-slate-500, body.theme-amber .text-slate-400,
-    body.theme-dark .text-slate-600, body.theme-dark .text-slate-500, body.theme-dark .text-slate-400 {
-      color: var(--text-muted) !important;
-    }
-    body.theme-blue input, body.theme-blue select, body.theme-blue textarea,
-    body.theme-emerald input, body.theme-emerald select, body.theme-emerald textarea,
-    body.theme-purple input, body.theme-purple select, body.theme-purple textarea,
-    body.theme-amber input, body.theme-amber select, body.theme-amber textarea,
-    body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
-      background-color: rgba(0,0,0,0.22) !important;
-      color: #ffffff !important;
-      border-color: var(--border-color) !important;
-    }
-    body.theme-blue input::placeholder, body.theme-emerald input::placeholder, body.theme-purple input::placeholder, body.theme-amber input::placeholder, body.theme-dark input::placeholder {
-      color: rgba(255,255,255,0.55) !important;
-    }
-    body.theme-blue .border-slate-200, body.theme-blue .border-slate-100,
-    body.theme-emerald .border-slate-200, body.theme-emerald .border-slate-100,
-    body.theme-purple .border-slate-200, body.theme-purple .border-slate-100,
-    body.theme-amber .border-slate-200, body.theme-amber .border-slate-100,
-    body.theme-dark .border-slate-200, body.theme-dark .border-slate-100 {
-      border-color: var(--border-color) !important;
-    }
-    /* Preserve crisp white print surfaces */
-    @media print {
-      body, body * { color: #000000 !important; background: #ffffff !important; }
-    }
-
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#5E2B97">
@@ -887,16 +810,28 @@
       </section>
     </main>
 
-    <!-- Mobile Bottom Navigation (3 buttons) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex items-center justify-around">
-      <button data-tab="pos" onclick="handlePosDoubleTap()" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-indigo-600 font-bold">
-        <i class="fa-solid fa-cash-register text-lg"></i><span class="text-[11px]">فرۆشتن</span>
+    <!-- Mobile Bottom Navigation (All Tabs - Scrollable) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 py-2 flex items-center justify-start gap-1 overflow-x-auto no-scrollbar">
+      <button data-tab="pos" onclick="handlePosDoubleTap()" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-indigo-600 font-bold shrink-0 min-w-[60px]">
+        <i class="fa-solid fa-cash-register text-base"></i><span class="text-[10px]">فرۆشتن</span>
       </button>
-      <button data-tab="reports" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-chart-line text-lg"></i><span class="text-[11px]">ڕاپۆرت و قەرز</span>
+      <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[60px]">
+        <i class="fa-solid fa-gauge-high text-base"></i><span class="text-[10px]">ئامار</span>
       </button>
-      <button data-tab="owner" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl text-slate-500 font-semibold">
-        <i class="fa-solid fa-sliders text-lg"></i><span class="text-[11px]">ڕێکخستنەکان</span>
+      <button data-tab="inventory" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[60px]">
+        <i class="fa-solid fa-boxes-stacked text-base"></i><span class="text-[10px]">کۆگا</span>
+      </button>
+      <button data-tab="wanted" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[60px]">
+        <i class="fa-solid fa-cart-plus text-base"></i><span class="text-[10px]">نەماوە</span>
+      </button>
+      <button data-tab="debts" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[64px]">
+        <i class="fa-solid fa-book-bookmark text-base"></i><span class="text-[10px]">قەرزەکان</span>
+      </button>
+      <button data-tab="reports" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[60px]">
+        <i class="fa-solid fa-chart-line text-base"></i><span class="text-[10px]">ڕاپۆرت</span>
+      </button>
+      <button data-tab="owner" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[64px]">
+        <i class="fa-solid fa-sliders text-base"></i><span class="text-[10px]">ڕێکخستن</span>
       </button>
     </nav>
   </div>
@@ -1364,14 +1299,17 @@
         </div>
         <p class="text-center text-[11px] text-slate-400 mt-4">سوپاس بۆ سەردانەکەتان!</p>
       </div>
-      <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center gap-2 no-print">
-        <button onclick="shareReceipt()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2">
-          <i class="fa-solid fa-share-nodes"></i>بڵاوکردنەوە
+      <div class="p-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center gap-2 no-print">
+        <button onclick="shareReceipt('pdf')" class="flex-1 min-w-[110px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 box-press">
+          <i class="fa-solid fa-file-pdf"></i>بڵاوکردنەوە PDF
         </button>
-        <button onclick="printReceipt()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-bold flex items-center justify-center gap-1.5" title="چاپکردن بە پرینتەر">
+        <button onclick="shareReceipt('image')" class="flex-1 min-w-[110px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 box-press">
+          <i class="fa-solid fa-image"></i>بڵاوکردنەوە وێنە
+        </button>
+        <button onclick="printReceipt()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-bold flex items-center justify-center" title="چاپکردن بە پرینتەر">
           <i class="fa-solid fa-print"></i>
         </button>
-        <button onclick="closeModal('receipt-modal')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold">داخستن</button>
+        <button onclick="closeModal('receipt-modal')" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">داخستن</button>
       </div>
     </div>
   </div>
@@ -1426,6 +1364,7 @@
       </div>
       <ul class="space-y-2.5 text-xs font-semibold list-disc pr-5">
         <li><strong>بەرپرسیارێتی تەواو:</strong> تەنیا خۆت بەرپرسیاریت لە بەڕێوەبردن و تۆماری کارەکانی دوکانەکەت، مەگەر خۆت وشەی نهێنی (Password) یان ڕەمزی خاوەن دوکان (PIN) بدەیتە کەسێکی تر.</li>
+        <li><strong>١٠ ڕۆژ تاقیکردنەوەی خۆڕایی:</strong> بەرنامەکە بۆ ماوەی ١٠ ڕۆژ بە خۆڕاییە بۆ هەموو دوکانێکی نوێ.</li>
         <li><strong>پشتگیری ئامێرەکان:</strong> سیستەمەکە پشتگیری تەواو لە خوێندنەوەی بارکۆد بە کامێرای مۆبایل، کامێرای لاپتۆپ و سکێنەری بلوتوس/USB دەکات.</li>
         <li><strong>دروستکردن و چاپی بارکۆد:</strong> دەتوانیت بارکۆدی تایبەت بە ناو و ژمارەی کاڵاکان (وەک charger0001، speaker0001) دروست بکەیت، دایبگریت (PNG) و چاپی بکەیت.</li>
       </ul>
@@ -1645,7 +1584,7 @@
 
     function saveCurrentShopData() {
       if (!state.currentShop) return false;
-      if (!base) { base = toMap(state); }
+      if (!base) { showToast('چاوەڕێ بکە تا داتای دوکان دەگات', 'error'); return false; }
       LISTS.forEach(n => clean(state[n]));
       const cur = toMap(state);
       diff(base, cur);
@@ -2228,8 +2167,8 @@
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(b => {
         b.className = b.dataset.tab === tabId
-          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-indigo-600 font-bold'
-          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500 font-semibold';
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-indigo-600 font-bold shrink-0 min-w-[60px] bg-indigo-50/70'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 font-semibold shrink-0 min-w-[60px]';
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -2282,7 +2221,6 @@
     function renderPOSView() {
       const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
       const catBoxes = document.getElementById('pos-category-boxes');
-      if (!catBoxes) return;
       const prodGrid = document.getElementById('pos-products-grid');
       const nestedHeader = document.getElementById('pos-nested-header');
       document.getElementById('pos-search-clear').classList.toggle('hidden', !q);
@@ -2427,7 +2365,7 @@
     }
     window.completeCashSale = () => {
       if (state.cart.length === 0) return showToast('سەبەتە بەتاڵە!', 'error');
-      if (!base) base = toMap(state);
+      if (!base) return showToast('چاوەڕێ بکە تا داتای دوکان دەگات', 'error');
       const t = getCartTotals();
       finishSale(buildSale(t, t.totalIQD, t.roundOffIQD, { paymentType: 'کاش', customerId: null, customerName: 'مەشتەری نەقد' }), 'فرۆشتنی کاش تۆمارکرا');
     };
@@ -2456,7 +2394,7 @@
     window.confirmDebtSale = (e) => {
       e.preventDefault();
       if (state.cart.length === 0) return;
-      if (!base) base = toMap(state);
+      if (!base) return showToast('چاوەڕێ بکە تا داتای دوکان دەگات', 'error');
       const t = getCartTotals(), cur = debtCur(), total = debtTotal(), paid = downPayment(), remaining = total - paid;
       const field = cur === 'IQD' ? 'balanceIQD' : 'balanceUSD';
       const now = new Date().toISOString();
@@ -2753,102 +2691,16 @@
         if (qrReader) qrReader.innerHTML = '';
 
         state.html5QrCode = new Html5Qrcode("qr-reader");
+        const config = { fps: 10, qrbox: { width: 250, height: 150 } };
         const onSuccess = (txt) => { onBarcodeScanned(txt); closeScanner(); };
 
-        // دیاریکردنی ڕوونی ١٢٨٠×٧٢٠ (یاخود ٧٢٠×١٢٨٠ لە مۆدێلی ستوونی) و فۆکسی بەردەوام (continuous)
-        const baseVideoConstraints = {
-          width: { ideal: 1280, max: 1280 },
-          height: { ideal: 720, max: 1200 },
-          focusMode: "continuous",
-          advanced: [{ focusMode: "continuous" }]
-        };
-        const config = {
-          fps: 12,
-          qrbox: { width: 250, height: 150 },
-          videoConstraints: baseVideoConstraints
-        };
-
-        // هەڵبژاردنی زیرەکی کامێرا: دوورکەوتنەوە لە لێنزەکانی تەلە، زووم، ئاڵترا واید، مایکرۆ و ٢٠٠MP
-        let selectedCamera = null;
-        try {
-          const cams = await Html5Qrcode.getCameras();
-          if (cams && cams.length > 0) {
-            const backCams = cams.filter(c => {
-              const l = (c.label || '').toLowerCase();
-              return !l.includes('front') && !l.includes('user') && !l.includes('selfie');
-            });
-            const pool = backCams.length > 0 ? backCams : cams;
-
-            // فلتەرکردنی لێنزە ناپێویستەکان (tele, zoom, ultra, wide 0.5x/0.6x, macro, depth, 200mp, virtual)
-            const filtered = pool.filter(c => {
-              const l = (c.label || '').toLowerCase();
-              return !(
-                l.includes('tele') ||
-                l.includes('zoom') ||
-                l.includes('ultra') ||
-                l.includes('0.5') ||
-                l.includes('0.6') ||
-                l.includes('macro') ||
-                l.includes('depth') ||
-                l.includes('bokeh') ||
-                l.includes('200') ||
-                l.includes('virtual') ||
-                l.includes('tof') ||
-                l.includes('mono') ||
-                l.includes('periscope') ||
-                l.includes('camera2 2') ||
-                l.includes('camera2 3')
-              );
-            });
-
-            // ئەگەر کامێرای سەرەکی دۆزرایەوە (وەکو camera2 0 یان main یان back)
-            const candidates = filtered.length > 0 ? filtered : pool;
-            selectedCamera = candidates.find(c => {
-              const l = (c.label || '').toLowerCase();
-              return l.includes('camera2 0') || l.includes('camera 0') || l.includes('main') || l.includes('back');
-            }) || candidates[0];
-          }
-        } catch (e) {}
-
-        // دەستپێکردنی سکێنەر بە کامێرا هەڵبژێردراوەکە یان facingMode: environment
-        const cameraTarget = selectedCamera ? selectedCamera.id : { facingMode: { ideal: "environment" } };
-        try {
-          await state.html5QrCode.start(
-            cameraTarget,
-            config,
-            onSuccess,
-            () => {}
-          );
-        } catch (err1) {
-          // ئەگەر بە هەر هۆکارێک بەو deviceId نەکرایەوە، بگەڕێوە بۆ facingMode: environment
-          await state.html5QrCode.start(
-            { facingMode: "environment", ...baseVideoConstraints },
-            { fps: 12, qrbox: { width: 250, height: 150 } },
-            onSuccess,
-            () => {}
-          );
+        // یەکەم جار لیستی کامێراکان وەردەگرین بۆ ئەوەی هیچ کات هەڵەی Requested device not found نەدات
+        const cams = await Html5Qrcode.getCameras();
+        if (!cams || cams.length === 0) {
+          throw new Error('هیچ کامێرایەک لەسەر ئەم ئامێرە نەدۆزرایەوە');
         }
-
-        // دڵنیابوونەوە لە چالاککردنی فۆکسی بەردەوام (continuous autofocus) لەسەر تراکی ڤیدیۆکە دوای کردنەوەی کامێرا
-        setTimeout(async () => {
-          try {
-            const videoEl = document.querySelector('#qr-reader video');
-            if (videoEl && videoEl.srcObject) {
-              const tracks = videoEl.srcObject.getVideoTracks();
-              if (tracks && tracks[0] && typeof tracks[0].applyConstraints === 'function') {
-                const caps = tracks[0].getCapabilities ? tracks[0].getCapabilities() : {};
-                const adv = {};
-                if (caps.focusMode && caps.focusMode.includes('continuous')) {
-                  adv.focusMode = 'continuous';
-                }
-                if (Object.keys(adv).length > 0) {
-                  await tracks[0].applyConstraints({ advanced: [adv] });
-                }
-              }
-            }
-          } catch (e) {}
-        }, 500);
-
+        const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
+        await state.html5QrCode.start(backCam.id, config, onSuccess, () => {});
       } catch (err) {
         const msg = (err && err.message) ? err.message : 'ڕێگە بە کامێرا نەدراوە';
         showToast('کامێرا نەکرایەوە: ' + msg, 'error');
@@ -2946,27 +2798,59 @@
       if (m) m.classList.remove('hidden');
     };
     window.printReceipt = () => { document.body.classList.remove('print-label'); document.body.classList.add('print-receipt'); window.print(); setTimeout(() => document.body.classList.remove('print-receipt'), 500); };
-    window.shareReceipt = async () => {
+    window.shareReceipt = async (mode = 'pdf') => {
+      const receiptArea = document.getElementById('receipt-print-area');
+      if (!receiptArea) { printReceipt(); return; }
+      const invNo = (document.getElementById('rec-id')?.textContent || 'receipt').replace(/[^a-zA-Z0-9-_]/g, '');
+      const title = 'پسوولەی فرۆشتن ' + invNo;
+      showToast(mode === 'pdf' ? 'ئامادەکردنی فایلی PDF...' : 'ئامادەکردنی وێنەی پسوولە...', 'info');
       try {
-        const receiptArea = document.getElementById('receipt-print-area');
-        if (!receiptArea) { printReceipt(); return; }
-        const text = (receiptArea.innerText || '').trim();
-        const title = 'پسوولەی فرۆشتن';
-
-        // بەکارهێنانی Web Share API بۆ هاوبەشکردن لە WhatsApp، پرینتەر و هەر بەرنامەیەکی تر
-        if (navigator.share) {
-          await navigator.share({ title, text });
+        if (typeof html2canvas === 'undefined') {
+          throw new Error('کتێبخانەی وێنە بار نەکراوە، ئینتەرنێت بپشکنە');
+        }
+        const canvas = await html2canvas(receiptArea, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false
+        });
+        let file = null;
+        let fileName = '';
+        if (mode === 'pdf') {
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            throw new Error('کتێبخانەی PDF بار نەکراوە، ئینتەرنێت بپشکنە');
+          }
+          const { jsPDF } = window.jspdf;
+          const imgData = canvas.toDataURL('image/png');
+          const pdfWidth = 80;
+          const pdfHeight = Math.max(80, (canvas.height * pdfWidth) / canvas.width);
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [pdfWidth, pdfHeight] });
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+          const pdfBlob = pdf.output('blob');
+          fileName = `${invNo || 'receipt'}.pdf`;
+          file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+        } else {
+          const imgBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          fileName = `${invNo || 'receipt'}.png`;
+          file = new File([imgBlob], fileName, { type: 'image/png' });
+        }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title, files: [file] });
           return;
         }
-        // ئەگەر ئامێرەکە پشتگیری Share نەکرد، دەقەکە کۆپی دەکات و چاپکردن دەکاتەوە
-        if (navigator.clipboard && text) {
-          await navigator.clipboard.writeText(text);
-          showToast('دەقی پسوولەکە کۆپی کرا بۆ هاوبەشکردن');
-        }
-        printReceipt();
+        // Fallback: download the PDF/PNG file directly if Web Share files isn't supported
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(mode === 'pdf' ? 'فایلی PDF دابەزێنرا' : 'وێنەی پسوولە دابەزێنرا');
       } catch (err) {
-        // ئەگەر بەکارهێنەر خۆی Cancelـی کرد، هیچ هەڵەیەک پیشان نادرێت
         if (err && err.name === 'AbortError') return;
+        showToast('کێشە لە ئامادەکردنی فایل هەبوو، دەکرێت چاپی بکەیت', 'error');
         printReceipt();
       }
     };
